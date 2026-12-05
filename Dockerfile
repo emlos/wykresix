@@ -6,7 +6,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY docker/start.sh /usr/local/bin/wykresix-start
 
 WORKDIR /app
 
-CMD ["sh", "-c", "composer install --no-interaction --prefer-dist && exec php -S 0.0.0.0:8000 -t public"]
+CMD ["sh", "/usr/local/bin/wykresix-start"]
