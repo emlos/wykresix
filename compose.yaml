@@ -1,0 +1,16 @@
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+      - vendor:/app/vendor
+      - assets_vendor:/app/assets/vendor
+      - cache:/app/var/cache
+
+volumes:
+  vendor:
+  assets_vendor:
+  cache:
