@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejestracja | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>Rejestracja</h1>
+
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit">Zarejestruj się</button>
+        {{ form_end(form) }}
+
+        <p>Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a>.</p>
+        <p><a href="{{ path('app_home') }}">Strona główna</a></p>
+    </main>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <p>Zalogowano jako: {{ app.user.userIdentifier }}</p>
+
+        <form method="post" action="{{ path('app_logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button type="submit">Wyloguj się</button>
+        </form>
+    </main>
+{% endblock %}
