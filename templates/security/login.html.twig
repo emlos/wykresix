@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Logowanie | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>Logowanie</h1>
+
+        {% for message in app.flashes('success') %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+
+        {% if error %}
+            <p role="alert">Nieprawidłowa nazwa użytkownika lub hasło.</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <p>
+                <label for="username">Nazwa użytkownika</label>
+                <input id="username" name="_username" value="{{ last_username }}" autocomplete="username" required>
+            </p>
+            <p>
+                <label for="password">Hasło</label>
+                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+            </p>
+            <p>
+                <label><input type="checkbox" name="_remember_me" value="1"> Zapamiętaj mnie</label>
+            </p>
+            <button type="submit">Zaloguj się</button>
+        </form>
+
+        <p>Nie masz konta? <a href="{{ path('app_register') }}">Załóż je już dziś</a>.</p>
+        <p><a href="{{ path('app_home') }}">Strona główna</a></p>
+    </main>
+{% endblock %}

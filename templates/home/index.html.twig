@@ -3,5 +3,14 @@
 {% block body %}
     <main>
         <h1>Wykresix</h1>
+
+        {% if app.user %}
+            <p><a href="{{ path('app_dashboard') }}">Przejdź do panelu</a></p>
+        {% else %}
+            <form method="get" action="{{ path('app_login') }}">
+                <button type="submit">Zaloguj się</button>
+            </form>
+            <p>Nie masz konta? <a href="{{ path('app_register') }}">Załóż je już dziś</a>.</p>
+        {% endif %}
     </main>
 {% endblock %}
