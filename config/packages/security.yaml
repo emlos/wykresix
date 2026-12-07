@@ -6,7 +6,6 @@ security:
         app_users:
             entity:
                 class: App\Entity\User
-                property: username
 
     firewalls:
         dev:
@@ -18,6 +17,7 @@ security:
             form_login:
                 login_path: app_login
                 check_path: app_login
+                username_parameter: _email
                 enable_csrf: true
                 default_target_path: app_dashboard
                 always_use_default_target_path: true

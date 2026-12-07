@@ -4,7 +4,7 @@
 
 {% block body %}
     <main>
-        <p>Zalogowano jako: {{ app.user.userIdentifier }}</p>
+        <p>Zalogowano jako: {{ app.user.username }}</p>
 
         <form method="post" action="{{ path('app_logout') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
