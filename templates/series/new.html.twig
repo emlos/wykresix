@@ -11,6 +11,13 @@
         {% endfor %}
 
         {{ form_start(form) }}
+        {# nazwanie serii #}
+        <div>
+            {{ form_label(form.name) }}
+            {{ form_widget(form.name) }}
+            {{ form_errors(form.name) }}
+        </div>
+        {# jednostka #}
         <div>
             {{ form_label(form.unit) }}
             {{ form_widget(form.unit) }}

@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
+
 #[ORM\Entity]
 class Series
 {
@@ -18,6 +19,10 @@ class Series
     #[ORM\ManyToOne(inversedBy: 'series')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100, maxMessage: 'Nazwa serii może mieć najwyżej 100 znaków.')]
+    private ?string $name = null;
 
     public function getId(): ?int
     {
@@ -44,6 +49,19 @@ class Series
     public function setUser(?User $user): static
     {
         $this->user = $user;
+
+        return $this;
+    }
+
+    //nazywanie serii
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(?string $name): static
+    {
+        $this->name = $name;
 
         return $this;
     }
