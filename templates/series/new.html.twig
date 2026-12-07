@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nowa seria{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>Utwórz nową serię</h1>
+
+        {% for message in app.flashes('success') %}
+            <div>{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(form) }}
+        <div>
+            {{ form_label(form.unit) }}
+            {{ form_widget(form.unit) }}
+            {{ form_errors(form.unit) }}
+        </div>
+
+        <button type="submit">Utwórz serię</button>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}
