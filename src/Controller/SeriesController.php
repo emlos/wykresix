@@ -14,6 +14,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class SeriesController extends AbstractController
 {
+    #[Route('/series', name: 'app_series_index', methods: ['GET'])]
+    public function index(EntityManagerInterface $entityManager): Response
+    {
+        $seriesList = $entityManager->getRepository(Series::class)->findBy([
+            'user' => $this->getUser(),
+        ]);
+
+        return $this->render('series/index.html.twig', [
+            'seriesList' => $seriesList,
+        ]);
+    }
+
     #[Route('/series/new', name: 'app_series_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -29,11 +41,23 @@ class SeriesController extends AbstractController
 
             $this->addFlash('success', 'Nowa seria została utworzona!');
 
-            return $this->redirectToRoute('app_series_new');
+            return $this->redirectToRoute('app_series_index');
         }
 
         return $this->render('series/new.html.twig', [
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/series/{id}', name: 'app_series_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function show(Series $series): Response
+    {
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
+        }
+
+        return $this->render('series/show.html.twig', [
+            'series' => $series,
         ]);
     }
 }

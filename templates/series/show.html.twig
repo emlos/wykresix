@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ series.name ?: 'Seria bez nazwy' }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
+        <p>Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
+
+        <p>
+            <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
+        </p>
+    </main>
+{% endblock %}
