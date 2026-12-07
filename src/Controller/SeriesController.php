@@ -60,4 +60,21 @@ class SeriesController extends AbstractController
             'series' => $series,
         ]);
     }
+
+    #[Route('/series/{id}/delete', name: 'app_series_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Request $request, Series $series, EntityManagerInterface $entityManager): Response
+    {
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
+        }
+
+        if ($this->isCsrfTokenValid('delete' . $series->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($series);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Seria została usunięta.');
+        }
+
+        return $this->redirectToRoute('app_series_index');
+    }
 }
