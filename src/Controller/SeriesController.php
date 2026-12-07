@@ -102,4 +102,3 @@ class SeriesController extends AbstractController
         ]);
     }
 }
-

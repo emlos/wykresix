@@ -11,15 +11,15 @@
         {% endfor %}
 
         {% if error %}
-            <p role="alert">Nieprawidłowa nazwa użytkownika lub hasło.</p>
+            <p role="alert">Nieprawidłowy e-mail lub hasło.</p>
         {% endif %}
 
         <form method="post" action="{{ path('app_login') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
             <p>
-                <label for="username">Nazwa użytkownika</label>
-                <input id="username" name="_username" value="{{ last_username }}" autocomplete="username" required>
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="_email" value="{{ last_email }}" autocomplete="username" required>
             </p>
             <p>
                 <label for="password">Hasło</label>

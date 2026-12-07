@@ -34,6 +34,4 @@ class SeriesType extends AbstractType
             'data_class' => Series::class,
         ]);
     }
-
-
 }

@@ -20,20 +20,14 @@
             <ul>
                 {% for series in seriesList %}
                     <li>
-
-
                         <a href="{{ path('app_series_show', {id: series.id}) }}">
                             {{ series.name ?: 'Seria bez nazwy' }} ({{ series.unit }})
                         </a>
-
                         <a href="{{ path('app_series_edit',{id: series.id}) }}">Edytuj</a>
-
                         <form method="post" action="{{ path('app_series_delete', {id: series.id}) }}" onsubmit="return confirm('Czy na pewno chcesz usunąć tę serię?');" style="display:inline;">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ series.id) }}">
                             <button type="submit">Usuń</button>
                         </form>
-
-
                     </li>
                 {% endfor %}
             </ul>
