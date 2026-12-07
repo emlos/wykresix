@@ -8,6 +8,9 @@
         <p>Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
 
         <p>
+            <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a>
+
+        <p>
             <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
         </p>
     </main>

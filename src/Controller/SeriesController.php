@@ -77,4 +77,28 @@ class SeriesController extends AbstractController
 
         return $this->redirectToRoute('app_series_index');
     }
+
+    #[Route('/series/{id}/edit', name: 'app_series_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Request $request, Series $series, EntityManagerInterface $entityManager): Response
+    {
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
+        }
+
+        $form = $this->createForm(SeriesType::class, $series);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Seria została zaktualizowana!');
+
+            return $this->redirectToRoute('app_series_show', ['id' => $series->getId()]);
+        }
+
+        return $this->render('series/edit.html.twig', [
+            'series' => $series,
+            'form' => $form,
+        ]);
+    }
 }
