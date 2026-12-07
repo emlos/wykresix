@@ -19,6 +19,10 @@ class Series
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100, maxMessage: 'Nazwa serii może mieć najwyżej 100 znaków.')]
+    private ?string $name = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -47,4 +51,18 @@ class Series
 
         return $this;
     }
+
+    //nazywanie serii
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(?string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
 }
+

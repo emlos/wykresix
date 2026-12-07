@@ -13,13 +13,19 @@ class SeriesType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('name', TextType::class, [
+                'label' => 'Nazwa serii (opcjonalnie)',
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'np. Spacer, Bieganie',
+                ],
+            ])
             ->add('unit', TextType::class, [
                 'label' => 'Jednostka pomiaru',
                 'attr' => [
-                    'placeholder' => 'np. kg, cm, m, min, il',
+                    'placeholder' => 'np. kg, cm, m, min, szt',
                 ],
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -28,4 +34,6 @@ class SeriesType extends AbstractType
             'data_class' => Series::class,
         ]);
     }
+
+
 }
