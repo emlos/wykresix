@@ -65,4 +65,3 @@ class Series
         return $this;
     }
 }
-
