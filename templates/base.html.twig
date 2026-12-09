@@ -7,6 +7,27 @@
         {{ importmap('app') }}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <header class="navbar">
+            <a href="{{ app.user ? path('app_dashboard') : path('app_home') }}" class="navbar-brand">Wykresix</a>
+
+            <div class="navbar-right">
+                {% if app.user %}
+                    <span class="navbar-user">Witaj, {{ app.user.username }}</span>
+                    <form method="post" action="{{ path('app_logout') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button type="submit" class="btn-logout">Wyloguj</button>
+                    </form>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="nav-link">Logowanie</a>
+                    <a href="{{ path('app_register') }}" class="btn-primary-sm">Rejestracja</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="page-container">
+            {% block body %}{% endblock %}
+        </div>
+
+        {% block javascripts %}{% endblock %}
     </body>
 </html>
