@@ -7,8 +7,15 @@
         {{ importmap('app') }}
     </head>
     <body>
+        {% set currentRoute = app.request.attributes.get('_route') %}
+
         <header class="navbar">
-            <a href="{{ app.user ? path('app_dashboard') : path('app_home') }}" class="navbar-brand">Wykresix</a>
+            <div class="navbar-left">
+                {% if app.user %}
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Otwórz menu">☰</button>
+                {% endif %}
+                <a href="{{ app.user ? path('app_dashboard') : path('app_home') }}" class="navbar-brand">Wykresix</a>
+            </div>
 
             <div class="navbar-right">
                 {% if app.user %}
@@ -24,10 +31,41 @@
             </div>
         </header>
 
-        <div class="page-container">
-            {% block body %}{% endblock %}
+        <div class="app-layout">
+
+            {% if app.user %}
+                <aside class="sidebar" id="appSidebar">
+                    <nav class="sidebar-nav">
+                        <a href="{{ path('app_dashboard') }}" class="sidebar-link {{ currentRoute == 'app_dashboard' ? 'active' : '' }}">
+                            Panel główny
+                        </a>
+                        <a href="{{ path('app_series_index') }}" class="sidebar-link {{ currentRoute starts with 'app_series' and currentRoute != 'app_series_new' ? 'active' : '' }}">
+                            Serie pomiarów
+                        </a>
+                        <hr class="sidebar-divider">
+                        <a href="{{ path('app_series_new') }}" class="sidebar-link {{ currentRoute == 'app_series_new' ? 'active' : '' }}">
+                            + Dodaj serię
+                        </a>
+                    </nav>
+                </aside>
+            {% endif %}
+
+            <div class="app-content">
+                {% block body %}{% endblock %}
+            </div>
         </div>
 
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const toggleBtn = document.getElementById('sidebarToggle');
+                const sidebar = document.getElementById('appSidebar');
+                if (toggleBtn && sidebar) {
+                    toggleBtn.addEventListener('click', () => {
+                        sidebar.classList.toggle('open');
+                    });
+                }
+            });
+        </script>
         {% block javascripts %}{% endblock %}
     </body>
 </html>
