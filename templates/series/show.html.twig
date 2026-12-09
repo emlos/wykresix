@@ -7,10 +7,12 @@
         <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
         <p>Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
 
-        <p>
-            <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a>
+        <p style="margin: 1rem 0;">
+            <a href="{{ path('app_charts', {series: series.id}) }}" class="btn-link">Zobacz wykres tej serii</a>
+        </p>
 
         <p>
+            <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a> |
             <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
         </p>
     </main>

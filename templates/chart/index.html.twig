@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Wykresy | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <div class="chart-header">
+            <h1>Wykresy pomiarów</h1>
+
+            {% if seriesList is not empty %}
+                <form method="get" action="{{ path('app_charts') }}">
+                    <label for="seriesSelect">Wybierz serię: </label>
+                    <select id="seriesSelect" name="series" class="series-select" onchange="this.form.submit()">
+                        {% for item in seriesList %}
+                            <option value="{{ item.id }}" {{ selectedSeries and selectedSeries.id == item.id ? 'selected' : '' }}>
+                                {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if selectedSeries is null %}
+            <div class="card">
+                <p style="margin-bottom: 1rem;">Nie masz jeszcze żadnej serii pomiarów do wyświetlenia na wykresie.</p>
+                <a href="{{ path('app_series_new') }}" class="btn-link">+ Utwórz pierwszą serię</a>
+            </div>
+        {% else %}
+            <div class="card">
+                <h2 style="margin-bottom: 0.25rem;">{{ selectedSeries.name ?: 'Seria bez nazwy' }}</h2>
+                <p style="color: #64748b; margin-bottom: 1rem;">Jednostka: <strong>{{ selectedSeries.unit }}</strong></p>
+
+                {% if values is empty %}
+                    <div class="stat-box">
+                        <p style="color: #4b2760; font-weight: 500;">Brak danych do analizy</p>
+                        <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">
+                            Wybrana seria nie ma jeszcze żadnych zapisanych pomiarów.
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Średnia</div>
+                            <div class="stat-value">{{ stats.avg }} {{ selectedSeries.unit }}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Minimum</div>
+                            <div class="stat-value">{{ stats.min }} {{ selectedSeries.unit }}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Maksimum</div>
+                            <div class="stat-value">{{ stats.max }} {{ selectedSeries.unit }}</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <canvas id="seriesChart"></canvas>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    {% if selectedSeries and values is not empty %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const ctx = document.getElementById('seriesChart');
+                if (!ctx) return;
+
+                const unit = {{ selectedSeries.unit|json_encode|raw }};
+                const seriesName = {{ (selectedSeries.name ?: 'Seria bez nazwy')|json_encode|raw }};
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: {{ labels|json_encode|raw }},
+                        datasets: [{
+                            label: `${seriesName} [${unit}]`,
+                            data: {{ values|json_encode|raw }},
+                            borderColor: '#4b2760',
+                            backgroundColor: 'rgba(157, 143, 218, 0.22)',
+                            pointBackgroundColor: '#9d8fda',
+                            pointBorderColor: '#4b2760',
+                            borderWidth: 2,
+                            pointRadius: 5,
+                            fill: true,
+                            tension: 0.2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => `${context.parsed.y} ${unit}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Data pomiaru' }
+                            },
+                            y: {
+                                title: { display: true, text: `Wartość [${unit}]` }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    {% endif %}
+{% endblock %}

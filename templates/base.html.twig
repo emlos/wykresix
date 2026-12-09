@@ -32,7 +32,6 @@
         </header>
 
         <div class="app-layout">
-
             {% if app.user %}
                 <aside class="sidebar" id="appSidebar">
                     <nav class="sidebar-nav">
@@ -41,6 +40,9 @@
                         </a>
                         <a href="{{ path('app_series_index') }}" class="sidebar-link {{ currentRoute starts with 'app_series' and currentRoute != 'app_series_new' ? 'active' : '' }}">
                             Serie pomiarów
+                        </a>
+                        <a href="{{ path('app_charts') }}" class="sidebar-link {{ currentRoute == 'app_charts' ? 'active' : '' }}">
+                            Wykresy
                         </a>
                         <hr class="sidebar-divider">
                         <a href="{{ path('app_series_new') }}" class="sidebar-link {{ currentRoute == 'app_series_new' ? 'active' : '' }}">
