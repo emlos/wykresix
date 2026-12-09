@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 class Series
@@ -15,7 +16,7 @@ class Series
     #[ORM\Column(length: 50)]
     private ?string $unit = null;
 
-    #[ORM\ManyToOne(inversedBy: 'series')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 

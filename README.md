@@ -10,6 +10,8 @@ cd wykresix
 docker compose up --build
 ```
 
-Docker sam zainstaluje zależności, ustawi lokalny klucz i przygotuje bazę SQLite.
+Docker sam zainstaluje zależności, ustawi lokalny klucz i wykona migracje SQLite, także dla serii.
 Jak w logu będzie `Development Server ... started`, otwórz [localhost:8000](http://localhost:8000).
 Następnym razem wystarczy `docker compose up`.
+
+Jeśli Docker już działał przed pobraniem zmian, wykonaj `docker compose restart app`.
