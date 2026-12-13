@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil i ustawienia{% endblock %}
+
+{% block body %}
+    <h1>Profil i ustawienia</h1>
+
+    <section>
+        <h2>Dane konta</h2>
+        <p>Nazwa użytkownika: {{ user.username }}</p>
+        <p>Imię i nazwisko: {{ user.firstName }} {{ user.lastName ?? '' }}</p>
+        <p>E-mail: {{ user.email }}</p>
+    </section>
+
+    <section>
+        <h2>Ustawienia strony</h2>
+        <label>Język:
+            <select>
+                <option value="pl">Polski</option>
+                <option value="en">English</option>
+            </select>
+        </label><br>
+
+        <label>Motyw:
+            <select>
+                <option value="light">Jasny</option>
+                <option value="dark">Ciemny</option>
+                <option value="high-contrast">Wysoki kontrast</option>
+            </select>
+        </label><br>
+
+        <label>Rozmiar czcionki:
+            <select>
+                <option value="small">Mała</option>
+                <option value="medium" selected>Średnia</option>
+                <option value="large">Duża</option>
+            </select>
+        </label><br>
+
+        <label>Format daty:
+            <select>
+                <option value="DD.MM.RRRR">DD.MM.RRRR</option>
+                <option value="MM/DD/RRRR">MM/DD/RRRR</option>
+            </select>
+        </label><br>
+
+        <label>Separator dziesiętny:
+            <select>
+                <option value=",">Przecinek (9,5)</option>
+                <option value=".">Kropka (9.5)</option>
+            </select>
+        </label>
+    </section>
+
+    <section>
+        <h2>Konto i dane</h2>
+        <button type="button" >Zmień e-mail</button>
+        <button type="button">Zmień hasło</button>
+        <button type="button" >Eksportuj dane (CSV)</button>
+        <button type="button" >Usuń konto</button>
+    </section>
+{% endblock %}
