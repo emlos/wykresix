@@ -243,3 +243,53 @@ body {
 .btn-link:hover {
     background-color: #4b2760;
 }
+
+.dashboard {
+    max-width: 720px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-header,
+.dashboard-actions:first-child {
+    margin-bottom: 1rem;
+}
+
+.dashboard h2 {
+    font-size: 1.15rem;
+}
+
+.dashboard p,
+.dashboard-list span {
+    color: #475569;
+}
+
+.dashboard-actions,
+.dashboard-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.dashboard a {
+    color: #4b2760;
+}
+
+.dashboard .dashboard-add {
+    background: #4b2760;
+    color: #ffffff;
+    padding: 0.45rem 0.8rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.dashboard-list {
+    list-style: none;
+    margin-bottom: 1rem;
+}
+
+.dashboard-list li {
+    border-top: 1px solid #e2e8f0;
+    padding: 0.65rem 0;
+}
