@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\Series;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,8 +19,14 @@ final class HomeController extends AbstractController
 
     #[Route('/dashboard', name: 'app_dashboard', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function dashboard(): Response
+    public function dashboard(EntityManagerInterface $entityManager): Response
     {
-        return $this->render('home/dashboard.html.twig');
+        $recentSeries = $entityManager->getRepository(Series::class)->findBy([
+            'user' => $this->getUser(),
+        ], ['id' => 'DESC'], 5);
+
+        return $this->render('home/dashboard.html.twig', [
+            'recentSeries' => $recentSeries,
+        ]);
     }
 }

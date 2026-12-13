@@ -1,14 +1,37 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Panel | Wykresix{% endblock %}
+{% block title %}Panel główny | Wykresix{% endblock %}
 
 {% block body %}
-    <main>
-        <p>Zalogowano jako: {{ app.user.username }}</p>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <h1>Panel główny</h1>
+            <p>Zalogowano jako: {{ app.user.username }}</p>
+        </header>
 
-        <form method="post" action="{{ path('app_logout') }}">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-            <button type="submit">Wyloguj się</button>
-        </form>
+        <section class="card" aria-labelledby="recent-series">
+            <div class="dashboard-actions">
+                <h2 id="recent-series">Ostatnie serie</h2>
+                <a class="dashboard-add" href="{{ path('app_series_new') }}">Dodaj serię</a>
+            </div>
+
+            {% if recentSeries is empty %}
+                <p>Nie masz jeszcze żadnych serii. Dodaj pierwszą, żeby zacząć.</p>
+            {% else %}
+                <ul class="dashboard-list" role="list">
+                    {% for series in recentSeries %}
+                        <li>
+                            <a href="{{ path('app_series_show', {id: series.id}) }}">{{ series.name ?: 'Seria bez nazwy' }}</a>
+                            <span>{{ series.unit }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="dashboard-actions">
+                    <a href="{{ path('app_series_index') }}">Wszystkie serie</a>
+                    <a href="{{ path('app_charts') }}">Wykresy</a>
+                </div>
+            {% endif %}
+        </section>
     </main>
 {% endblock %}
