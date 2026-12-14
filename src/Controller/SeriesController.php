@@ -116,17 +116,33 @@ class SeriesController extends AbstractController
         $response = new StreamedResponse(function () use ($series): void {
             $handle = fopen('php://output', 'w');
 
-            //naglowki csv
+            // BOM UTF-8 dla polskich znaków
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            // naglowki csv
             fputcsv($handle, ['ID serii', 'Nazwa serii', 'Jednostka', 'Data pomiaru', 'Wartość'], ';');
 
-            //CZEKAM NA POMIARY MARTHA MYLKA :)
-            fputcsv($handle, [
-                $series->getId(),
-                $series->getName() ?? '',
-                $series->getUnit() ?? '',
-                '',
-                '',
-            ], ';');
+            $measurements = array_reverse($series->getMeasurements()->toArray());
+
+            if (count($measurements) === 0) {
+                fputcsv($handle, [
+                    $series->getId(),
+                    $series->getName() ?? '',
+                    $series->getUnit() ?? '',
+                    '',
+                    '',
+                ], ';');
+            } else {
+                foreach ($measurements as $measurement) {
+                    fputcsv($handle, [
+                        $series->getId(),
+                        $series->getName() ?? '',
+                        $series->getUnit() ?? '',
+                        $measurement->getMeasuredAt()?->format('Y-m-d H:i:s') ?? '',
+                        $measurement->getValue() ?? '',
+                    ], ';');
+                }
+            }
 
             fclose($handle);
         });

@@ -23,7 +23,7 @@ final class ChartController extends AbstractController
             'user' => $this->getUser(),
         ]);
 
-        // Pojedyncza seria
+        //pojedyncza seria
         $selectedSeries = null;
         $selectedId = $request->query->getInt('series');
 
@@ -36,13 +36,6 @@ final class ChartController extends AbstractController
             }
         }
 
-        if ($exportPdf && $selectedSeries === null) {
-            throw $this->createNotFoundException('Nie znaleziono serii do eksportu.');
-        }
-
-        if ($selectedSeries === null && count($seriesList) > 0) {
-            $selectedSeries = $seriesList[0];
-        }
 
         $dateFrom = $request->query->getString('from');
         $dateTo = $request->query->getString('to');
@@ -83,53 +76,55 @@ final class ChartController extends AbstractController
         }
 
         if ($exportPdf) {
-            $pdf = $seriesPdf->render($selectedSeries, $labels, $values, $stats, $from, $to);
+            $pdfContent = $seriesPdf->render($selectedSeries, $labels, $values, $stats, $from, $to);
+            $filename = sprintf('wykres-seria-%d.pdf', $selectedSeries->getId());
 
-            return new Response($pdf, Response::HTTP_OK, [
+            return new Response($pdfContent, Response::HTTP_OK, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => sprintf('attachment; filename="seria-%d.pdf"', $selectedSeries->getId()),
-                'Cache-Control' => 'private, no-store',
+                'Content-Disposition' => sprintf('attachment; filename="%s"', $filename),
             ]);
         }
 
-        // Porównanie kilku serii
+        //kilka serii (porównanie)
         $compareIds = array_map('intval', $request->query->all('compare'));
         $comparedSeries = [];
-        $timestampLabels = [];
-        $seriesMaps = [];
+        $compareLabels = [];
+        $compareDatasets = [];
+        $allTimestamps = [];
+        $seriesMeasurementsMap = [];
 
         foreach ($seriesList as $series) {
             if (in_array($series->getId(), $compareIds, true)) {
                 $comparedSeries[] = $series;
                 $measurements = $this->measurementsInRange($series, $from, $to);
-                $valueMap = [];
+                $byDate = [];
 
                 foreach ($measurements as $measurement) {
                     $measuredAt = $measurement->getMeasuredAt();
-                    if ($measuredAt !== null) {
-                        $ts = $measuredAt->getTimestamp();
-                        $timestampLabels[$ts] = $measuredAt->format('d.m.Y H:i');
-                        $valueMap[$ts] = $measurement->getValue();
+                    if ($measuredAt === null) {
+                        continue;
                     }
+                    $dateKey = $measuredAt->format('d.m.Y H:i');
+                    $allTimestamps[$measuredAt->getTimestamp()] = $dateKey;
+                    $byDate[$dateKey] = $measurement->getValue();
                 }
 
-                $seriesMaps[$series->getId()] = $valueMap;
+                $seriesMeasurementsMap[$series->getId()] = $byDate;
             }
         }
 
-        ksort($timestampLabels);
-        $compareLabels = array_values($timestampLabels);
-        $compareDatasets = [];
+        ksort($allTimestamps);
+        $compareLabels = array_values($allTimestamps);
 
         foreach ($comparedSeries as $series) {
-            $valueMap = $seriesMaps[$series->getId()] ?? [];
+            $byDate = $seriesMeasurementsMap[$series->getId()] ?? [];
+            $alignedValues = [];
 
-            if (count($valueMap) > 0) {
-                $alignedValues = [];
-                foreach (array_keys($timestampLabels) as $ts) {
-                    $alignedValues[] = $valueMap[$ts] ?? null;
-                }
+            foreach ($compareLabels as $label) {
+                $alignedValues[] = $byDate[$label] ?? null;
+            }
 
+            if (count($byDate) > 0) {
                 $compareDatasets[] = [
                     'label' => sprintf('%s [%s]', $series->getName() ?: 'Seria bez nazwy', $series->getUnit()),
                     'unit' => $series->getUnit(),
@@ -144,47 +139,50 @@ final class ChartController extends AbstractController
             'labels' => $labels,
             'values' => $values,
             'stats' => $stats,
-            'comparedSeries' => $comparedSeries,
-            'compareLabels' => $compareLabels,
-            'compareDatasets' => $compareDatasets,
             'dateFrom' => $dateFrom,
             'dateTo' => $dateTo,
             'dateError' => $dateError,
+            'compareIds' => $compareIds,
+            'comparedSeries' => $comparedSeries,
+            'compareLabels' => $compareLabels,
+            'compareDatasets' => $compareDatasets,
             'hasDateRange' => $from !== '' || $to !== '',
         ]);
     }
 
-    private function isValidDate(string $value): bool
+    private function isValidDate(string $date): bool
     {
-        if ($value === '') {
+        if ($date === '') {
             return true;
         }
 
-        if (strlen($value) !== 10 || str_contains($value, "\0")) {
-            return false;
-        }
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-
-        return $date !== false && $date->format('Y-m-d') === $value;
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
     }
 
     private function measurementsInRange(Series $series, string $from, string $to): array
     {
+        $tz = new \DateTimeZone('Europe/Warsaw');
+        $fromDate = $from !== '' ? new \DateTimeImmutable($from . ' 00:00:00', $tz) : null;
+        $toDate = $to !== '' ? new \DateTimeImmutable($to . ' 23:59:59', $tz) : null;
+
+        //odwracamy kolejność z DESC (w encji) na chronologiczną ASC dla wykresu
         $measurements = array_reverse($series->getMeasurements()->toArray());
 
-        if ($from === '' && $to === '') {
-            return $measurements;
-        }
-
-        $filtered = [];
-        foreach ($measurements as $measurement) {
-            $day = $measurement->getMeasuredAt()?->format('Y-m-d');
-            if ($day !== null && ($from === '' || $day >= $from) && ($to === '' || $day <= $to)) {
-                $filtered[] = $measurement;
+        return array_values(array_filter($measurements, static function ($measurement) use ($fromDate, $toDate): bool {
+            $measuredAt = $measurement->getMeasuredAt();
+            if ($measuredAt === null) {
+                return false;
             }
-        }
+            if ($fromDate !== null && $measuredAt < $fromDate) {
+                return false;
+            }
+            if ($toDate !== null && $measuredAt > $toDate) {
+                return false;
+            }
 
-        return $filtered;
+            return true;
+        }));
     }
 }
