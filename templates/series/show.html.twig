@@ -50,6 +50,7 @@
                                     <td><strong>{{ measurement.value|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
                                     <td>
                                         <div class="table-actions">
+                                            <a href="{{ path('app_measurement_edit', {id: measurement.id}) }}" class="btn-edit-sm">Edytuj</a>
                                             <form method="post"
                                                   action="{{ path('app_measurement_delete', {id: measurement.id}) }}"
                                                   onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">

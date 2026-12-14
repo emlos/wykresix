@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edytuj pomiar | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <div class="chart-header">
+            <h1>Edytuj pomiar</h1>
+        </div>
+
+        <div class="card form-card">
+            {{ form_start(form) }}
+                <div class="form-group">
+                    {{ form_label(form.series) }}
+                    {{ form_widget(form.series, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.series) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.value) }}
+                    {{ form_widget(form.value, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.value) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.measuredAt) }}
+                    {{ form_widget(form.measuredAt, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.measuredAt) }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Zapisz zmiany</button>
+                    <a href="{{ path('app_series_show', {id: series.id}) }}" class="btn-secondary">
+                        Anuluj
+                    </a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </main>
+{% endblock %}

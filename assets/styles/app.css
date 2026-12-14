@@ -423,3 +423,22 @@ a.btn-primary:hover {
 .btn-danger-sm:hover {
     background-color: #dc2626;
 }
+
+.btn-edit-sm,
+a.btn-edit-sm,
+a.btn-edit-sm:visited {
+    display: inline-block;
+    background-color: #9d8fda;
+    color: #ffffff !important;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.btn-edit-sm:hover,
+a.btn-edit-sm:hover {
+    background-color: #4b2760;
+    color: #ffffff !important;
+}
