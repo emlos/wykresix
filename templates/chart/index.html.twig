@@ -45,7 +45,12 @@
             </div>
         {% else %}
             <div class="card">
-                <h2 style="margin-bottom: 0.25rem;">{{ selectedSeries.name ?: 'Seria bez nazwy' }}</h2>
+                <div class="chart-header" style="margin-bottom: 0.25rem;">
+                    <h2>{{ selectedSeries.name ?: 'Seria bez nazwy' }}</h2>
+                    {% if values is not empty and not dateError %}
+                        <a class="btn-primary-sm" href="{{ path('app_charts_pdf', {series: selectedSeries.id, from: dateFrom, to: dateTo}) }}">Pobierz PDF</a>
+                    {% endif %}
+                </div>
                 <p style="color: #64748b; margin-bottom: 1rem;">Jednostka: <strong>{{ selectedSeries.unit }}</strong></p>
 
                 {% if values is empty %}

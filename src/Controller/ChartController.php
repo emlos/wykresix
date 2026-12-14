@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Series;
+use App\Service\SeriesPdf;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,8 +15,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ChartController extends AbstractController
 {
     #[Route('/wykresy', name: 'app_charts', methods: ['GET'])]
-    public function index(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/wykresy/pdf', name: 'app_charts_pdf', methods: ['GET'])]
+    public function index(Request $request, EntityManagerInterface $entityManager, SeriesPdf $seriesPdf): Response
     {
+        $exportPdf = $request->attributes->get('_route') === 'app_charts_pdf';
         $seriesList = $entityManager->getRepository(Series::class)->findBy([
             'user' => $this->getUser(),
         ]);
@@ -33,6 +36,10 @@ final class ChartController extends AbstractController
             }
         }
 
+        if ($exportPdf && $selectedSeries === null) {
+            throw $this->createNotFoundException('Nie znaleziono serii do eksportu.');
+        }
+
         if ($selectedSeries === null && count($seriesList) > 0) {
             $selectedSeries = $seriesList[0];
         }
@@ -45,6 +52,10 @@ final class ChartController extends AbstractController
             $dateError = 'Podaj poprawne daty.';
         } elseif ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
             $dateError = 'Data końcowa nie może być wcześniejsza od początkowej.';
+        }
+
+        if ($exportPdf && $dateError !== null) {
+            return new Response($dateError, Response::HTTP_BAD_REQUEST);
         }
 
         $from = $dateError === null ? $dateFrom : '';
@@ -69,6 +80,16 @@ final class ChartController extends AbstractController
                 'min' => min($values),
                 'max' => max($values),
             ];
+        }
+
+        if ($exportPdf) {
+            $pdf = $seriesPdf->render($selectedSeries, $labels, $values, $stats, $from, $to);
+
+            return new Response($pdf, Response::HTTP_OK, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => sprintf('attachment; filename="seria-%d.pdf"', $selectedSeries->getId()),
+                'Cache-Control' => 'private, no-store',
+            ]);
         }
 
         // Porównanie kilku serii
