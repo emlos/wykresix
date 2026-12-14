@@ -14,6 +14,7 @@
         <p>
             <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a> |
             <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
+            <a href="{{ path('app_series_export', { id: series.id }) }}">Eksportuj serię (CSV)</a>
         </p>
     </main>
 {% endblock %}

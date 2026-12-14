@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[IsGranted('ROLE_USER')]
 class SeriesController extends AbstractController
@@ -100,5 +101,39 @@ class SeriesController extends AbstractController
             'series' => $series,
             'form' => $form,
         ]);
+    }
+
+    //eksport csv nr 46
+    #[Route('/series/{id}/export', name: 'app_series_export', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function export(Series $series): StreamedResponse
+    {
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
+        }
+
+        $filename = sprintf('seria-%d.csv', $series->getId());
+
+        $response = new StreamedResponse(function () use ($series): void {
+            $handle = fopen('php://output', 'w');
+
+            //naglowki csv
+            fputcsv($handle, ['ID serii', 'Nazwa serii', 'Jednostka', 'Data pomiaru', 'Wartość'], ';');
+
+            //CZEKAM NA POMIARY MARTHA MYLKA :)
+            fputcsv($handle, [
+                $series->getId(),
+                $series->getName() ?? '',
+                $series->getUnit() ?? '',
+                '',
+                '',
+            ], ';');
+
+            fclose($handle);
+        });
+
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', sprintf('attachment; filename="%s"', $filename));
+
+        return $response;
     }
 }
