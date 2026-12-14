@@ -20,7 +20,7 @@ final class ChartController extends AbstractController
             'user' => $this->getUser(),
         ]);
 
-        //pojedyncza seria
+        // Pojedyncza seria
         $selectedSeries = null;
         $selectedId = $request->query->getInt('series');
 
@@ -37,10 +37,18 @@ final class ChartController extends AbstractController
             $selectedSeries = $seriesList[0];
         }
 
-        //tab na pomiary z bazy
         $labels = [];
         $values = [];
         $stats = null;
+
+        if ($selectedSeries !== null) {
+            $measurements = array_reverse($selectedSeries->getMeasurements()->toArray());
+
+            foreach ($measurements as $measurement) {
+                $labels[] = $measurement->getMeasuredAt()?->format('d.m.Y H:i') ?? '';
+                $values[] = $measurement->getValue();
+            }
+        }
 
         if (count($values) > 0) {
             $stats = [
@@ -50,26 +58,49 @@ final class ChartController extends AbstractController
             ];
         }
 
-        //kilka serii
+        // Porównanie kilku serii
         $compareIds = array_map('intval', $request->query->all('compare'));
         $comparedSeries = [];
-        $compareLabels = [];
-        $compareDatasets = [];
+        $timestampLabels = [];
+        $seriesMaps = [];
 
         foreach ($seriesList as $series) {
             if (in_array($series->getId(), $compareIds, true)) {
                 $comparedSeries[] = $series;
+                $measurements = array_reverse($series->getMeasurements()->toArray());
+                $valueMap = [];
 
-                // tab na pomiary z bazy dla porównywanych serii
-                $seriesValues = [];
-
-                if (count($seriesValues) > 0) {
-                    $compareDatasets[] = [
-                        'label' => sprintf('%s [%s]', $series->getName() ?: 'Seria bez nazwy', $series->getUnit()),
-                        'unit' => $series->getUnit(),
-                        'data' => $seriesValues,
-                    ];
+                foreach ($measurements as $measurement) {
+                    $measuredAt = $measurement->getMeasuredAt();
+                    if ($measuredAt !== null) {
+                        $ts = $measuredAt->getTimestamp();
+                        $timestampLabels[$ts] = $measuredAt->format('d.m.Y H:i');
+                        $valueMap[$ts] = $measurement->getValue();
+                    }
                 }
+
+                $seriesMaps[$series->getId()] = $valueMap;
+            }
+        }
+
+        ksort($timestampLabels);
+        $compareLabels = array_values($timestampLabels);
+        $compareDatasets = [];
+
+        foreach ($comparedSeries as $series) {
+            $valueMap = $seriesMaps[$series->getId()] ?? [];
+
+            if (count($valueMap) > 0) {
+                $alignedValues = [];
+                foreach (array_keys($timestampLabels) as $ts) {
+                    $alignedValues[] = $valueMap[$ts] ?? null;
+                }
+
+                $compareDatasets[] = [
+                    'label' => sprintf('%s [%s]', $series->getName() ?: 'Seria bez nazwy', $series->getUnit()),
+                    'unit' => $series->getUnit(),
+                    'data' => $alignedValues,
+                ];
             }
         }
 
