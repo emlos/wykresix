@@ -59,59 +59,131 @@
                     </div>
                 {% endif %}
             </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <h2>Porównanie kilku serii</h2>
+                <form method="get" action="{{ path('app_charts') }}">
+                    <input type="hidden" name="series" value="{{ selectedSeries.id }}">
+
+                    {% for item in seriesList %}
+                        <div>
+                            <label>
+                                <input type="checkbox" name="compare[]" value="{{ item.id }}" {{ item.id in compareIds ? 'checked' : '' }}>
+                                {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
+                            </label>
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit">Porównaj zaznaczone</button>
+                </form>
+
+                {% if comparedSeries is not empty %}
+                    <p>Wybrane serie do porównania: {{ comparedSeries|length }}</p>
+
+                    {% if compareDatasets is empty %}
+                        <div class="stat-box">
+                            <p style="color: #4b2760; font-weight: 500;">Brak danych do porównania</p>
+                            <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">
+                                Zaznaczone serie nie mają jeszcze zapisanych pomiarów.
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="chart-wrapper">
+                            <canvas id="compareChart"></canvas>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
         {% endif %}
     </main>
 {% endblock %}
 
 {% block javascripts %}
-    {% if selectedSeries and values is not empty %}
+    {% if (selectedSeries and values is not empty) or compareDatasets is not empty %}
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
+                {% if selectedSeries and values is not empty %}
                 const ctx = document.getElementById('seriesChart');
-                if (!ctx) return;
+                if (ctx) {
+                    const unit = {{ selectedSeries.unit|json_encode|raw }};
+                    const seriesName = {{ (selectedSeries.name ?: 'Seria bez nazwy')|json_encode|raw }};
 
-                const unit = {{ selectedSeries.unit|json_encode|raw }};
-                const seriesName = {{ (selectedSeries.name ?: 'Seria bez nazwy')|json_encode|raw }};
-
-                new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: {{ labels|json_encode|raw }},
-                        datasets: [{
-                            label: `${seriesName} [${unit}]`,
-                            data: {{ values|json_encode|raw }},
-                            borderColor: '#4b2760',
-                            backgroundColor: 'rgba(157, 143, 218, 0.22)',
-                            pointBackgroundColor: '#9d8fda',
-                            pointBorderColor: '#4b2760',
-                            borderWidth: 2,
-                            pointRadius: 5,
-                            fill: true,
-                            tension: 0.2
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: true },
-                            tooltip: {
-                                callbacks: {
-                                    label: (context) => `${context.parsed.y} ${unit}`
-                                }
-                            }
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: {{ labels|json_encode|raw }},
+                            datasets: [{
+                                label: `${seriesName} [${unit}]`,
+                                data: {{ values|json_encode|raw }},
+                                borderColor: '#4b2760',
+                                backgroundColor: 'rgba(157, 143, 218, 0.22)',
+                                pointBackgroundColor: '#9d8fda',
+                                pointBorderColor: '#4b2760',
+                                borderWidth: 2,
+                                pointRadius: 5,
+                                fill: true,
+                                tension: 0.2
+                            }]
                         },
-                        scales: {
-                            x: {
-                                title: { display: true, text: 'Data pomiaru' }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: true },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => `${context.parsed.y} ${unit}`
+                                    }
+                                }
                             },
-                            y: {
-                                title: { display: true, text: `Wartość [${unit}]` }
+                            scales: {
+                                x: { title: { display: true, text: 'Data pomiaru' } },
+                                y: { title: { display: true, text: `Wartość [${unit}]` } }
                             }
                         }
-                    }
-                });
+                    });
+                }
+                {% endif %}
+
+                {% if compareDatasets is not empty %}
+                const compareCtx = document.getElementById('compareChart');
+                if (compareCtx) {
+                    const palette = ['#4b2760', '#0284c7', '#16a34a', '#ea580c', '#dc2626', '#9333ea'];
+                    const rawDatasets = {{ compareDatasets|json_encode|raw }};
+
+                    const datasets = rawDatasets.map((ds, index) => {
+                        const color = palette[index % palette.length];
+                        return {
+                            label: ds.label,
+                            data: ds.data,
+                            borderColor: color,
+                            backgroundColor: color,
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            fill: false,
+                            tension: 0.2
+                        };
+                    });
+
+                    new Chart(compareCtx, {
+                        type: 'line',
+                        data: {
+                            labels: {{ compareLabels|json_encode|raw }},
+                            datasets: datasets
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: true } },
+                            scales: {
+                                x: { title: { display: true, text: 'Data pomiaru' } },
+                                y: { title: { display: true, text: 'Wartość' } }
+                            }
+                        }
+                    });
+                }
+                {% endif %}
             });
         </script>
     {% endif %}

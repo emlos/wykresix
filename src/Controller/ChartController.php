@@ -20,6 +20,7 @@ final class ChartController extends AbstractController
             'user' => $this->getUser(),
         ]);
 
+        //pojedyncza seria
         $selectedSeries = null;
         $selectedId = $request->query->getInt('series');
 
@@ -49,12 +50,39 @@ final class ChartController extends AbstractController
             ];
         }
 
+        //kilka serii
+        $compareIds = array_map('intval', $request->query->all('compare'));
+        $comparedSeries = [];
+        $compareLabels = [];
+        $compareDatasets = [];
+
+        foreach ($seriesList as $series) {
+            if (in_array($series->getId(), $compareIds, true)) {
+                $comparedSeries[] = $series;
+
+                // tab na pomiary z bazy dla porównywanych serii
+                $seriesValues = [];
+
+                if (count($seriesValues) > 0) {
+                    $compareDatasets[] = [
+                        'label' => sprintf('%s [%s]', $series->getName() ?: 'Seria bez nazwy', $series->getUnit()),
+                        'unit' => $series->getUnit(),
+                        'data' => $seriesValues,
+                    ];
+                }
+            }
+        }
+
         return $this->render('chart/index.html.twig', [
             'seriesList' => $seriesList,
             'selectedSeries' => $selectedSeries,
             'labels' => $labels,
             'values' => $values,
             'stats' => $stats,
+            'compareIds' => $compareIds,
+            'comparedSeries' => $comparedSeries,
+            'compareLabels' => $compareLabels,
+            'compareDatasets' => $compareDatasets,
         ]);
     }
 }

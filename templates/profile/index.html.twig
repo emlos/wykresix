@@ -10,6 +10,7 @@
         <p>Nazwa użytkownika: {{ user.username }}</p>
         <p>Imię i nazwisko: {{ user.firstName }} {{ user.lastName ?? '' }}</p>
         <p>E-mail: {{ user.email }}</p>
+        <p>Data założenia konta: {{ user.createdAt ? user.createdAt|date('d.m.Y') : 'Brak danych' }}</p>
     </section>
 
     <section>
