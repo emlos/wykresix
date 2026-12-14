@@ -4,12 +4,16 @@
 
 {% block body %}
     <main>
-        <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
-        <p>Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
+        {% for message in app.flashes('success') %}
+            <div class="flash-success">{{ message }}</div>
+        {% endfor %}
 
-        <p style="margin: 1rem 0;">
-            <a href="{{ path('app_charts', {series: series.id}) }}" class="btn-link">Zobacz wykres tej serii</a>
-        </p>
+        <div class="card">
+            <div class="chart-header">
+                <div>
+                    <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
+                    <p style="color: #64748b;">Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
+                </div>
 
         <p>
             <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a> |

@@ -6,20 +6,37 @@
     <main>
         <div class="chart-header">
             <h1>Wykresy pomiarów</h1>
+        </div>
 
-            {% if seriesList is not empty %}
-                <form method="get" action="{{ path('app_charts') }}">
-                    <label for="seriesSelect">Wybierz serię: </label>
-                    <select id="seriesSelect" name="series" class="series-select" onchange="this.form.submit()">
+        {% if seriesList is not empty %}
+            <form id="chart-filters" class="chart-filters" method="get" action="{{ path('app_charts') }}" aria-label="Filtry wykresów">
+                <label>
+                    Wybierz serię
+                    <select id="seriesSelect" name="series" class="series-select" onchange="this.form.requestSubmit()">
                         {% for item in seriesList %}
                             <option value="{{ item.id }}" {{ selectedSeries and selectedSeries.id == item.id ? 'selected' : '' }}>
                                 {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
                             </option>
                         {% endfor %}
                     </select>
-                </form>
+                </label>
+                <label>
+                    Data od
+                    <input type="date" name="from" class="series-select" value="{{ dateFrom }}">
+                </label>
+                <label>
+                    Data do
+                    <input type="date" name="to" class="series-select" value="{{ dateTo }}">
+                </label>
+                <button type="submit" class="btn-primary-sm">Pokaż</button>
+                {% if dateFrom != '' or dateTo != '' %}
+                    <a href="{{ path('app_charts', {series: selectedSeries.id, compare: comparedSeries|map(item => item.id)}) }}">Wyczyść daty</a>
+                {% endif %}
+            </form>
+            {% if dateError %}
+                <p class="chart-filter-error" role="alert">{{ dateError }} Nie zastosowano zakresu dat.</p>
             {% endif %}
-        </div>
+        {% endif %}
 
         {% if selectedSeries is null %}
             <div class="card">
@@ -28,14 +45,19 @@
             </div>
         {% else %}
             <div class="card">
-                <h2 style="margin-bottom: 0.25rem;">{{ selectedSeries.name ?: 'Seria bez nazwy' }}</h2>
+                <div class="chart-header" style="margin-bottom: 0.25rem;">
+                    <h2>{{ selectedSeries.name ?: 'Seria bez nazwy' }}</h2>
+                    {% if values is not empty and not dateError %}
+                        <a class="btn-primary-sm" href="{{ path('app_charts_pdf', {series: selectedSeries.id, from: dateFrom, to: dateTo}) }}">Pobierz PDF</a>
+                    {% endif %}
+                </div>
                 <p style="color: #64748b; margin-bottom: 1rem;">Jednostka: <strong>{{ selectedSeries.unit }}</strong></p>
 
                 {% if values is empty %}
                     <div class="stat-box">
                         <p style="color: #4b2760; font-weight: 500;">Brak danych do analizy</p>
                         <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">
-                            Wybrana seria nie ma jeszcze żadnych zapisanych pomiarów.
+                            {{ hasDateRange ? 'Wybrana seria nie ma pomiarów w tym zakresie dat.' : 'Wybrana seria nie ma jeszcze żadnych zapisanych pomiarów.' }}
                         </p>
                     </div>
                 {% else %}

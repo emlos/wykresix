@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <title>{{ series.name ?: 'Seria bez nazwy' }} | Wykresix</title>
+    <style>
+        @page { margin: 38pt 42pt 46pt; }
+        body { margin: 0; font: 10pt "DejaVu Sans", sans-serif; color: #24202b; }
+        h1 { font-size: 24pt; line-height: 1.15; margin: 13pt 0 5pt; overflow-wrap: break-word; }
+        h2 { font-size: 12pt; margin: 0 0 7pt; }
+        p { margin: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        .brand { border-top: 2pt solid #4b2760; padding-top: 10pt; font-size: 9pt; }
+        .brand strong { color: #4b2760; }
+        .muted, .stats td { color: #625a6c; }
+        .stats { border-top: 1pt solid #dedbe2; border-bottom: 1pt solid #dedbe2; margin: 17pt 0; }
+        .stats td { width: 33%; padding: 8pt 0; font-size: 9pt; }
+        .stats strong { display: block; color: #24202b; font-size: 13pt; margin-top: 2pt; }
+        .plot { margin: 0 0 13pt; page-break-inside: avoid; }
+        .plot img { display: block; width: 100%; }
+        .rows th, .rows td { border-bottom: 1pt solid #e8e5eb; padding: 5pt 8pt; text-align: left; }
+        .rows th { background: #f5f2f7; font-size: 9pt; }
+        .rows .number, .right { text-align: right; }
+        .empty { margin-top: 18pt; }
+    </style>
+</head>
+<body>
+    <table class="brand">
+        <tr><td><strong>Wykresix</strong></td><td class="muted right">Raport serii</td></tr>
+    </table>
+    <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
+    <p class="muted">
+        {% if from and to %}
+            {{ from|date('d.m.Y') }} - {{ to|date('d.m.Y') }}
+        {% elseif from %}
+            Od {{ from|date('d.m.Y') }}
+        {% elseif to %}
+            Do {{ to|date('d.m.Y') }}
+        {% else %}
+            Wszystkie pomiary
+        {% endif %}
+        &nbsp;|&nbsp; Jednostka: {{ series.unit }}
+    </p>
+
+    {% if stats %}
+        <table class="stats">
+            <tr>
+                <td>Średnia<strong>{{ stats.avg|replace({'.': ','}) }}</strong></td>
+                <td>Minimum<strong>{{ stats.min|replace({'.': ','}) }}</strong></td>
+                <td>Maksimum<strong>{{ stats.max|replace({'.': ','}) }}</strong></td>
+            </tr>
+        </table>
+        <div class="plot">
+            <h2>Wykres pomiarów</h2>
+            <img src="{{ plot }}" alt="Wykres pomiarów">
+        </div>
+        <h2>Pomiary ({{ values|length }})</h2>
+        <table class="rows">
+            <thead>
+                <tr><th>Data i godzina</th><th class="number">Wartość ({{ series.unit }})</th></tr>
+            </thead>
+            <tbody>
+                {% for value in values %}
+                    <tr><td>{{ labels[loop.index0] }}</td><td class="number">{{ value|replace({'.': ','}) }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty">Brak pomiarów w wybranym zakresie.</p>
+    {% endif %}
+</body>
+</html>

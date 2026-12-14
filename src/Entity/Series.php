@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -23,6 +25,18 @@ class Series
     #[ORM\Column(length: 100, nullable: true)]
     #[Assert\Length(max: 100, maxMessage: 'Nazwa serii może mieć najwyżej 100 znaków.')]
     private ?string $name = null;
+
+    /**
+     * @var Collection<int, Measurement>
+     */
+    #[ORM\OneToMany(targetEntity: Measurement::class, mappedBy: 'series', orphanRemoval: true)]
+    #[ORM\OrderBy(['measuredAt' => 'DESC'])]
+    private Collection $measurements;
+
+    public function __construct()
+    {
+        $this->measurements = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -53,7 +67,6 @@ class Series
         return $this;
     }
 
-    //nazywanie serii
     public function getName(): ?string
     {
         return $this->name;
@@ -62,6 +75,35 @@ class Series
     public function setName(?string $name): static
     {
         $this->name = $name;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Measurement>
+     */
+    public function getMeasurements(): Collection
+    {
+        return $this->measurements;
+    }
+
+    public function addMeasurement(Measurement $measurement): static
+    {
+        if (!$this->measurements->contains($measurement)) {
+            $this->measurements->add($measurement);
+            $measurement->setSeries($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMeasurement(Measurement $measurement): static
+    {
+        if ($this->measurements->removeElement($measurement)) {
+            if ($measurement->getSeries() === $this) {
+                $measurement->setSeries(null);
+            }
+        }
 
         return $this;
     }
