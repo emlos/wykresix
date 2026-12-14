@@ -65,6 +65,43 @@ class MeasurementController extends AbstractController
         ]);
     }
 
+    #[Route('/measurements/{id}/edit', name: 'app_measurement_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Request $request, Measurement $measurement, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+
+        if ($measurement->getUser() !== $user) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tego pomiaru.');
+        }
+
+        $originalSeries = $measurement->getSeries();
+
+        $form = $this->createForm(MeasurementType::class, $measurement, [
+            'user' => $user,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            if ($measurement->getSeries()?->getUser() !== $user) {
+                throw $this->createAccessDeniedException('Nie masz dostępu do wybranej serii.');
+            }
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Pomiar został zaktualizowany!');
+
+            return $this->redirectToRoute('app_series_show', [
+                'id' => $measurement->getSeries()->getId(),
+            ]);
+        }
+
+        return $this->render('measurement/edit.html.twig', [
+            'form' => $form,
+            'measurement' => $measurement,
+            'series' => $originalSeries,
+        ]);
+    }
+
     #[Route('/measurements/{id}/delete', name: 'app_measurement_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Measurement $measurement, EntityManagerInterface $entityManager): Response
     {
