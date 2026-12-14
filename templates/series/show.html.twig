@@ -40,6 +40,7 @@
                             <tr>
                                 <th>Data i godzina</th>
                                 <th>Wartość</th>
+                                <th>Akcje</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,6 +48,16 @@
                                 <tr>
                                     <td>{{ measurement.measuredAt|date('d.m.Y H:i') }}</td>
                                     <td><strong>{{ measurement.value|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <form method="post"
+                                                  action="{{ path('app_measurement_delete', {id: measurement.id}) }}"
+                                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                                                <button type="submit" class="btn-danger-sm">Usuń</button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>

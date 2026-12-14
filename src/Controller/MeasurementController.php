@@ -64,4 +64,25 @@ class MeasurementController extends AbstractController
             'preselectedSeries' => $measurement->getSeries(),
         ]);
     }
+
+    #[Route('/measurements/{id}/delete', name: 'app_measurement_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Request $request, Measurement $measurement, EntityManagerInterface $entityManager): Response
+    {
+        if ($measurement->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tego pomiaru.');
+        }
+
+        $seriesId = $measurement->getSeries()->getId();
+
+        if ($this->isCsrfTokenValid('delete_measurement_' . $measurement->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($measurement);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Pomiar został usunięty.');
+        }
+
+        return $this->redirectToRoute('app_series_show', [
+            'id' => $seriesId,
+        ]);
+    }
 }
