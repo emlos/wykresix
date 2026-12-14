@@ -37,12 +37,25 @@ final class ChartController extends AbstractController
             $selectedSeries = $seriesList[0];
         }
 
+        $dateFrom = $request->query->getString('from');
+        $dateTo = $request->query->getString('to');
+        $dateError = null;
+
+        if (!$this->isValidDate($dateFrom) || !$this->isValidDate($dateTo)) {
+            $dateError = 'Podaj poprawne daty.';
+        } elseif ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            $dateError = 'Data końcowa nie może być wcześniejsza od początkowej.';
+        }
+
+        $from = $dateError === null ? $dateFrom : '';
+        $to = $dateError === null ? $dateTo : '';
+
         $labels = [];
         $values = [];
         $stats = null;
 
         if ($selectedSeries !== null) {
-            $measurements = array_reverse($selectedSeries->getMeasurements()->toArray());
+            $measurements = $this->measurementsInRange($selectedSeries, $from, $to);
 
             foreach ($measurements as $measurement) {
                 $labels[] = $measurement->getMeasuredAt()?->format('d.m.Y H:i') ?? '';
@@ -67,7 +80,7 @@ final class ChartController extends AbstractController
         foreach ($seriesList as $series) {
             if (in_array($series->getId(), $compareIds, true)) {
                 $comparedSeries[] = $series;
-                $measurements = array_reverse($series->getMeasurements()->toArray());
+                $measurements = $this->measurementsInRange($series, $from, $to);
                 $valueMap = [];
 
                 foreach ($measurements as $measurement) {
@@ -110,10 +123,47 @@ final class ChartController extends AbstractController
             'labels' => $labels,
             'values' => $values,
             'stats' => $stats,
-            'compareIds' => $compareIds,
             'comparedSeries' => $comparedSeries,
             'compareLabels' => $compareLabels,
             'compareDatasets' => $compareDatasets,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'dateError' => $dateError,
+            'hasDateRange' => $from !== '' || $to !== '',
         ]);
+    }
+
+    private function isValidDate(string $value): bool
+    {
+        if ($value === '') {
+            return true;
+        }
+
+        if (strlen($value) !== 10 || str_contains($value, "\0")) {
+            return false;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false && $date->format('Y-m-d') === $value;
+    }
+
+    private function measurementsInRange(Series $series, string $from, string $to): array
+    {
+        $measurements = array_reverse($series->getMeasurements()->toArray());
+
+        if ($from === '' && $to === '') {
+            return $measurements;
+        }
+
+        $filtered = [];
+        foreach ($measurements as $measurement) {
+            $day = $measurement->getMeasuredAt()?->format('Y-m-d');
+            if ($day !== null && ($from === '' || $day >= $from) && ($to === '' || $day <= $to)) {
+                $filtered[] = $measurement;
+            }
+        }
+
+        return $filtered;
     }
 }

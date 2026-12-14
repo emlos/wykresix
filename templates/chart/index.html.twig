@@ -6,20 +6,37 @@
     <main>
         <div class="chart-header">
             <h1>Wykresy pomiarów</h1>
+        </div>
 
-            {% if seriesList is not empty %}
-                <form method="get" action="{{ path('app_charts') }}">
-                    <label for="seriesSelect">Wybierz serię: </label>
-                    <select id="seriesSelect" name="series" class="series-select" onchange="this.form.submit()">
+        {% if seriesList is not empty %}
+            <form id="chart-filters" class="chart-filters" method="get" action="{{ path('app_charts') }}" aria-label="Filtry wykresów">
+                <label>
+                    Wybierz serię
+                    <select id="seriesSelect" name="series" class="series-select" onchange="this.form.requestSubmit()">
                         {% for item in seriesList %}
                             <option value="{{ item.id }}" {{ selectedSeries and selectedSeries.id == item.id ? 'selected' : '' }}>
                                 {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
                             </option>
                         {% endfor %}
                     </select>
-                </form>
+                </label>
+                <label>
+                    Data od
+                    <input type="date" name="from" class="series-select" value="{{ dateFrom }}">
+                </label>
+                <label>
+                    Data do
+                    <input type="date" name="to" class="series-select" value="{{ dateTo }}">
+                </label>
+                <button type="submit" class="btn-primary-sm">Pokaż</button>
+                {% if dateFrom != '' or dateTo != '' %}
+                    <a href="{{ path('app_charts', {series: selectedSeries.id, compare: comparedSeries|map(item => item.id)}) }}">Wyczyść daty</a>
+                {% endif %}
+            </form>
+            {% if dateError %}
+                <p class="chart-filter-error" role="alert">{{ dateError }} Nie zastosowano zakresu dat.</p>
             {% endif %}
-        </div>
+        {% endif %}
 
         {% if selectedSeries is null %}
             <div class="card">
@@ -35,7 +52,7 @@
                     <div class="stat-box">
                         <p style="color: #4b2760; font-weight: 500;">Brak danych do analizy</p>
                         <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">
-                            Wybrana seria nie ma jeszcze żadnych zapisanych pomiarów.
+                            {{ hasDateRange ? 'Wybrana seria nie ma pomiarów w tym zakresie dat.' : 'Wybrana seria nie ma jeszcze żadnych zapisanych pomiarów.' }}
                         </p>
                     </div>
                 {% else %}
@@ -62,20 +79,16 @@
 
             <div class="card" style="margin-top: 1.5rem;">
                 <h2>Porównanie kilku serii</h2>
-                <form method="get" action="{{ path('app_charts') }}">
-                    <input type="hidden" name="series" value="{{ selectedSeries.id }}">
+                {% for item in seriesList %}
+                    <div>
+                        <label>
+                            <input type="checkbox" form="chart-filters" name="compare[]" value="{{ item.id }}" {{ item in comparedSeries ? 'checked' : '' }}>
+                            {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
+                        </label>
+                    </div>
+                {% endfor %}
 
-                    {% for item in seriesList %}
-                        <div>
-                            <label>
-                                <input type="checkbox" name="compare[]" value="{{ item.id }}" {{ item.id in compareIds ? 'checked' : '' }}>
-                                {{ item.name ?: 'Seria bez nazwy' }} ({{ item.unit }})
-                            </label>
-                        </div>
-                    {% endfor %}
-
-                    <button type="submit">Porównaj zaznaczone</button>
-                </form>
+                <button type="submit" form="chart-filters">Porównaj zaznaczone</button>
 
                 {% if comparedSeries is not empty %}
                     <p>Wybrane serie do porównania: {{ comparedSeries|length }}</p>
@@ -84,7 +97,7 @@
                         <div class="stat-box">
                             <p style="color: #4b2760; font-weight: 500;">Brak danych do porównania</p>
                             <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.25rem;">
-                                Zaznaczone serie nie mają jeszcze zapisanych pomiarów.
+                                {{ hasDateRange ? 'Zaznaczone serie nie mają pomiarów w tym zakresie dat.' : 'Zaznaczone serie nie mają jeszcze zapisanych pomiarów.' }}
                             </p>
                         </div>
                     {% else %}
