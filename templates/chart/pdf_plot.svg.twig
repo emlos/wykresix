@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="186" viewBox="0 0 640 186" font-family="Helvetica" font-size="12">
+    {% for tick in ticks %}
+        <line x1="55" y1="{{ tick.y }}" x2="625" y2="{{ tick.y }}" stroke="#e6e1ea" />
+        <text x="46" y="{{ tick.y + 4 }}" text-anchor="end" fill="#625a6c">{{ tick.value|round(2)|replace({'.': ','}) }}</text>
+    {% endfor %}
+    <polyline fill="none" stroke="#4b2760" stroke-width="2.4" points="{% for point in points %}{{ point.x }},{{ point.y }} {% endfor %}" />
+    {% if points|length <= 24 %}
+        {% for point in points %}
+            <circle cx="{{ point.x }}" cy="{{ point.y }}" r="3" fill="#4b2760" />
+        {% endfor %}
+    {% endif %}
+    {% if points|length == 1 %}
+        <text x="340" y="179" text-anchor="middle" fill="#625a6c">{{ firstLabel }}</text>
+    {% else %}
+        <text x="55" y="179" fill="#625a6c">{{ firstLabel }}</text>
+        <text x="625" y="179" text-anchor="end" fill="#625a6c">{{ lastLabel }}</text>
+    {% endif %}
+</svg>
