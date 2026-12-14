@@ -15,10 +15,56 @@
                     <p style="color: #64748b;">Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
                 </div>
 
-        <p>
-            <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a> |
-            <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
-            <a href="{{ path('app_series_export', { id: series.id }) }}">Eksportuj serię (CSV)</a>
-        </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    <a href="{{ path('app_measurement_new', {series: series.id}) }}" class="btn-primary">+ Dodaj pomiar</a>
+                    <a href="{{ path('app_charts', {series: series.id}) }}" class="btn-link">Zobacz wykres</a>
+                </div>
+            </div>
+
+            <p>
+                <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a> |
+                <a href="{{ path('app_series_index') }}">Powrót do listy serii</a> |
+                <a href="{{ path('app_series_export', { id: series.id }) }}">Eksportuj serię (CSV)</a>
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 1rem;">Historia pomiarów</h2>
+
+            {% if series.measurements is empty %}
+                <p style="color: #64748b;">Brak zapisanych pomiarów w tej serii. Kliknij <strong>+ Dodaj pomiar</strong>, aby wprowadzić pierwszy wynik.</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="measurements-table">
+                        <thead>
+                            <tr>
+                                <th>Data i godzina</th>
+                                <th>Wartość</th>
+                                <th>Akcje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for measurement in series.measurements %}
+                                <tr>
+                                    <td>{{ measurement.measuredAt|date('d.m.Y H:i') }}</td>
+                                    <td><strong>{{ measurement.value|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a href="{{ path('app_measurement_edit', {id: measurement.id}) }}" class="btn-edit-sm">Edytuj</a>
+                                            <form method="post"
+                                                  action="{{ path('app_measurement_delete', {id: measurement.id}) }}"
+                                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                                                <button type="submit" class="btn-danger-sm">Usuń</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
     </main>
 {% endblock %}
