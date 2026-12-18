@@ -24,7 +24,7 @@
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
                         <button type="submit" class="btn-logout">Wyloguj</button>
                     </form>
-                {% else %}
+                {% elseif currentRoute != 'app_login' %}
                     <a href="{{ path('app_login') }}" class="nav-link">Logowanie</a>
                     <a href="{{ path('app_register') }}" class="btn-primary-sm">Rejestracja</a>
                 {% endif %}
@@ -55,7 +55,7 @@
                 </aside>
             {% endif %}
 
-            <div class="app-content">
+            <div class="app-content{% block content_class %}{% endblock %}">
                 {% block body %}{% endblock %}
             </div>
         </div>
