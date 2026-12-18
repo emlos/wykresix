@@ -44,7 +44,11 @@ final class RegistrationType extends AbstractType
                 'invalid_message' => 'Hasła muszą być takie same.',
                 'constraints' => [
                     new Assert\NotBlank(message: 'Podaj hasło.'),
-                    new Assert\Length(min: 6, minMessage: 'Hasło musi mieć co najmniej 6 znaków.'),
+                    new Assert\Length(min: 8, minMessage: 'Hasło musi mieć co najmniej 8 znaków.'),
+                    new Assert\Length(max: 72, maxMessage: 'To hasło jest za długie.', countUnit: Assert\Length::COUNT_BYTES),
+                    new Assert\Regex(pattern: '/\p{Lu}/u', message: 'Dodaj co najmniej jedną dużą literę.'),
+                    new Assert\Regex(pattern: '/[0-9].*[0-9]/s', message: 'Dodaj co najmniej dwie cyfry.'),
+                    new Assert\Regex(pattern: '/[\p{P}\p{S}]/u', message: 'Dodaj co najmniej jeden znak specjalny.'),
                 ],
             ]);
     }

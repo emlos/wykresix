@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Poczta demo | Wykresix{% endblock %}
+{% block content_class %} login-page{% endblock %}
+
+{% block body %}
+    <main class="login-card" aria-labelledby="mail-title">
+        <div class="login-heading">
+            <h1 id="mail-title">Poczta demo</h1>
+            <p>Wpisz adres podany przy rejestracji. Skrzynka działa w tej samej przeglądarce.</p>
+        </div>
+
+        <form class="registration-form" method="post" action="{{ path('app_demo_mail') }}">
+            <div class="login-field">
+                <label for="mail-email">E-mail</label>
+                <input type="email" id="mail-email" name="email" value="{{ email }}" autocomplete="email" required>
+            </div>
+            <button type="submit" class="login-submit">Sprawdź pocztę</button>
+        </form>
+
+        {% if message %}
+            <article class="demo-message">
+                <h2>Aktywacja konta Wykresix</h2>
+                <p>Do: {{ email }}</p>
+                <form method="post" action="{{ path('app_activate', {token: message.token}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('activate_' ~ message.token) }}">
+                    <button type="submit" class="login-submit">Aktywuj konto</button>
+                </form>
+            </article>
+        {% elseif searched %}
+            <p class="login-notice" role="status">Nie ma wiadomości dla tego adresu w tej sesji.</p>
+        {% endif %}
+
+        <p class="login-footer"><a href="{{ path('app_login') }}">Wróć do logowania</a></p>
+    </main>
+{% endblock %}

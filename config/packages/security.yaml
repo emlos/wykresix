@@ -1,4 +1,6 @@
 security:
+    expose_security_errors: account_status
+
     password_hashers:
         App\Entity\User: auto
 
@@ -14,6 +16,7 @@ security:
         main:
             lazy: true
             provider: app_users
+            user_checker: App\Security\UserChecker
             form_login:
                 login_path: app_login
                 check_path: app_login

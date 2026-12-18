@@ -155,6 +155,115 @@
     text-underline-offset: 3px;
 }
 
+.password-rules + .login-field,
+.registration-form .login-submit,
+.demo-message,
+.registration-form + .login-notice {
+    margin-top: 1rem;
+}
+
+.registration-form ul:not(.password-rules) {
+    padding-left: 1.25rem;
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+.password-strength,
+.password-rules {
+    margin-top: 0.65rem;
+    color: var(--login-muted);
+    font-size: 0.9rem;
+}
+
+.password-meter {
+    height: 6px;
+    margin-top: 0.35rem;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #eae4ee;
+}
+
+.password-meter span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: currentColor;
+    transition: width 200ms ease, color 200ms ease;
+}
+
+[data-level="weak"] .password-meter span {
+    width: 33%;
+    color: #b91c1c;
+}
+
+[data-level="medium"] .password-meter span {
+    width: 66%;
+    color: #a16207;
+}
+
+[data-level="strong"] .password-meter span {
+    width: 100%;
+    color: #16704b;
+}
+
+.password-rules {
+    list-style: none;
+}
+
+.password-rules li::before {
+    content: '○';
+    display: inline-block;
+    width: 1.25rem;
+}
+
+.password-rules .met {
+    color: #16704b;
+}
+
+.password-rules .met::before {
+    content: '✓';
+}
+
+.login-notice,
+.demo-message {
+    padding: 0.75rem;
+    border: 1px solid var(--login-border);
+    border-radius: 8px;
+    background: #f7f2fa;
+    overflow-wrap: anywhere;
+}
+
+.login-notice {
+    margin-bottom: 1rem;
+}
+
+.login-notice a,
+.login-error a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.demo-message h2 {
+    font-size: 1rem;
+}
+
+.demo-message .login-submit {
+    margin-top: 0.75rem;
+}
+
+.login-submit-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .password-meter span {
+        transition: none;
+    }
+}
+
 @media (min-width: 600px) {
     .login-page {
         padding-top: 4rem;
