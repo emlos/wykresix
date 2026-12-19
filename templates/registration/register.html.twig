@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Rejestracja | Wykresix{% endblock %}
-{% block content_class %} login-page{% endblock %}
+{% block content_class %} login-page registration-page{% endblock %}
 
 {% block body %}
     <main class="login-card" aria-labelledby="registration-title">
@@ -12,34 +12,40 @@
 
         {{ form_start(form, {attr: {class: 'registration-form'}}) }}
             {{ form_errors(form) }}
-            {% for field in [form.firstName, form.lastName, form.email, form.username] %}
-                {{ form_row(field, {row_attr: {class: 'login-field'}}) }}
-            {% endfor %}
-
-            {% for field in [form.plainPassword.first, form.plainPassword.second] %}
-                <div class="login-field">
-                    {{ form_label(field) }}
-                    <div class="login-password">
-                        {{ form_widget(field, loop.first ? {attr: {'data-register-password': '', 'aria-describedby': 'password-rules'}} : {}) }}
-                        <button type="button" class="login-password-toggle" aria-controls="{{ field.vars.id }}"
-                                aria-label="Pokaż {{ loop.first ? 'hasło' : 'powtórzone hasło' }}"
-                                data-password-toggle data-password-name="{{ loop.first ? 'hasło' : 'powtórzone hasło' }}" hidden>Pokaż</button>
-                    </div>
-                    {{ form_errors(field) }}
+            <div class="registration-columns">
+                <div>
+                    {% for field in [form.firstName, form.lastName, form.email, form.username] %}
+                        {{ form_row(field, {row_attr: {class: 'login-field'}}) }}
+                    {% endfor %}
                 </div>
-                {% if loop.first %}
-                    <div class="password-strength" hidden>
-                        <p>Siła hasła: <strong data-strength-label role="status">Brak hasła</strong></p>
-                        <div class="password-meter" aria-hidden="true"><span></span></div>
-                    </div>
-                    <ul id="password-rules" class="password-rules">
-                        <li data-rule="length">Co najmniej 8 znaków</li>
-                        <li data-rule="uppercase">Co najmniej 1 duża litera</li>
-                        <li data-rule="digits">Co najmniej 2 cyfry</li>
-                        <li data-rule="special">Co najmniej 1 znak specjalny, np. ! lub @</li>
-                    </ul>
-                {% endif %}
-            {% endfor %}
+
+                <div class="registration-passwords">
+                    {% for field in [form.plainPassword.first, form.plainPassword.second] %}
+                        <div class="login-field">
+                            {{ form_label(field) }}
+                            <div class="login-password">
+                                {{ form_widget(field, loop.first ? {attr: {'data-register-password': '', 'aria-describedby': 'password-rules'}} : {}) }}
+                                <button type="button" class="login-password-toggle" aria-controls="{{ field.vars.id }}"
+                                        aria-label="Pokaż {{ loop.first ? 'hasło' : 'powtórzone hasło' }}"
+                                        data-password-toggle data-password-name="{{ loop.first ? 'hasło' : 'powtórzone hasło' }}" hidden>Pokaż</button>
+                            </div>
+                            {{ form_errors(field) }}
+                        </div>
+                        {% if loop.first %}
+                            <div class="password-strength" hidden>
+                                <p>Siła hasła: <strong data-strength-label role="status">Brak hasła</strong></p>
+                                <div class="password-meter" aria-hidden="true"><span></span></div>
+                            </div>
+                            <ul id="password-rules" class="password-rules">
+                                <li data-rule="length">Co najmniej 8 znaków</li>
+                                <li data-rule="uppercase">Co najmniej 1 duża litera</li>
+                                <li data-rule="digits">Co najmniej 2 cyfry</li>
+                                <li data-rule="special">Co najmniej 1 znak specjalny, np. ! lub @</li>
+                            </ul>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
 
             <button type="submit" class="login-submit">Zarejestruj się</button>
         {{ form_end(form) }}
