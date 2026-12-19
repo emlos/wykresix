@@ -17,6 +17,9 @@ security:
             lazy: true
             provider: app_users
             user_checker: App\Security\UserChecker
+            entry_point: form_login
+            custom_authenticators:
+                - App\Security\GoogleAuthenticator
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -45,6 +48,7 @@ security:
 
     access_control:
         - { path: '^/weryfikacja(?:/sprawdz)?$', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+        - { path: '^/oauth/google(?:/callback)?$', roles: PUBLIC_ACCESS }
         - { path: '^/(logowanie|rejestracja|poczta|wyloguj|przypomnij-haslo)$', roles: PUBLIC_ACCESS }
         - { path: '^/(activation|reset-hasla)/', roles: PUBLIC_ACCESS }
         - { path: '^/$', roles: PUBLIC_ACCESS }

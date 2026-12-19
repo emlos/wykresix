@@ -5,12 +5,17 @@
 {% block body %}
     <h1>Profil i ustawienia</h1>
 
+    {% for message in app.flashes('profile_success') %}
+        <p class="flash-success" role="status">{{ message }}</p>
+    {% endfor %}
+
     <section>
         <h2>Dane konta</h2>
         <p>Nazwa użytkownika: {{ user.username }}</p>
         <p>Imię i nazwisko: {{ user.firstName }} {{ user.lastName ?? '' }}</p>
         <p>E-mail: {{ user.email }}</p>
         <p>Data założenia konta: {{ user.createdAt ? user.createdAt|date('d.m.Y') : 'Brak danych' }}</p>
+        <p><a class="btn-primary" href="{{ path('app_profile_username') }}">Zmień nazwę użytkownika</a></p>
     </section>
 
     <section>
@@ -70,7 +75,7 @@
         {% if mailbox_available %}
             <form method="post" action="{{ path('app_two_factor_request') }}">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('two_factor_change') }}">
-                {% if user.twoFactorEnabled %}
+                {% if user.twoFactorEnabled and user.hasLocalPassword %}
                     <div class="form-group">
                         <label for="two-factor-password">Obecne hasło</label>
                         <input class="form-control" type="password" id="two-factor-password" name="password"
@@ -83,6 +88,33 @@
             </form>
         {% endif %}
     </section>
+
+    {% if google_available or user.googleId %}
+        <section class="card form-card">
+            <h2>Logowanie przez Google</h2>
+            {% for message in app.flashes('google_success') %}
+                <p class="flash-success" role="status">{{ message }}</p>
+            {% endfor %}
+            {% for message in app.flashes('google_error') %}
+                <p class="chart-filter-error" role="alert">{{ message }}</p>
+            {% endfor %}
+
+            {% if user.googleId %}
+                <p>Konto Google jest połączone.</p>
+            {% else %}
+                <p>Połącz konto Google z tym samym adresem e-mail.</p>
+                <form method="post" action="{{ path('app_google_link') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('google_link') }}">
+                    <div class="form-group">
+                        <label for="google-password">Obecne hasło</label>
+                        <input class="form-control" type="password" id="google-password" name="password"
+                               autocomplete="current-password" required>
+                    </div>
+                    <button class="btn-primary" type="submit">Połącz z Google</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
 
     <section>
         <h2>Konto i dane</h2>

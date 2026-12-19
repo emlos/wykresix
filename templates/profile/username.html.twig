@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zmień nazwę użytkownika | Wykresix{% endblock %}
+
+{% block body %}
+    <main class="card form-card">
+        <h1>Zmień nazwę użytkownika</h1>
+        <p>Ta zmiana nie wpływa na logowanie.</p>
+
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            <div class="form-group">
+                {{ form_label(form.username) }}
+                {{ form_widget(form.username, {attr: {class: 'form-control'}}) }}
+                {% if form.username.vars.errors|length %}
+                    <div class="chart-filter-error" role="alert">{{ form_errors(form.username) }}</div>
+                {% endif %}
+            </div>
+            <div class="form-actions">
+                <button class="btn-primary" type="submit">Zapisz nazwę</button>
+                <a class="btn-secondary" href="{{ path('app_profile') }}">Anuluj</a>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

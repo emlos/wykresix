@@ -14,6 +14,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
         "dompdf/dompdf": "^3.1",
+        "league/oauth2-google": "4.*",
         "scheb/2fa-bundle": "8.*",
         "scheb/2fa-trusted-device": "8.*",
         "symfony/asset-mapper": "7.4.*",

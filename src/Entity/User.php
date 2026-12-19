@@ -12,6 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
+#[ORM\UniqueConstraint(name: 'uniq_app_user_google_id', columns: ['google_id'])]
 #[UniqueEntity('email', message: 'Ten adres e-mail jest już używany.')]
 #[UniqueEntity('username', message: 'Ta nazwa użytkownika jest już zajęta.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, TrustedDeviceInterface
@@ -43,6 +44,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Trusted
 
     #[ORM\Column]
     private string $password = '';
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $googleId = null;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
@@ -120,6 +124,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Trusted
     public function getPassword(): string
     {
         return $this->password;
+    }
+
+    public function hasLocalPassword(): bool
+    {
+        return $this->password !== '';
+    }
+
+    public function getGoogleId(): ?string
+    {
+        return $this->googleId;
+    }
+
+    public function setGoogleId(string $googleId): void
+    {
+        $this->googleId = $googleId;
     }
 
     public function setPassword(string $password): void

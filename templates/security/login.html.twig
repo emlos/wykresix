@@ -18,6 +18,10 @@
             <p class="flash-success" role="status">{{ message }}</p>
         {% endfor %}
 
+        {% for message in app.flashes('google_error') %}
+            <p class="login-error" role="alert">{{ message }}</p>
+        {% endfor %}
+
         {% for message in app.flashes('activation_pending') %}
             <p class="login-notice" role="status">{{ message }} <a href="{{ path('app_demo_mail') }}">/poczta</a>, a potem się zaloguj.</p>
         {% endfor %}
@@ -54,6 +58,14 @@
             </div>
             <button type="submit" class="login-submit">Zaloguj się</button>
         </form>
+
+        <p class="login-divider">lub</p>
+        {% if google_available %}
+            <a class="google-button" href="{{ path('app_google_start') }}">Zaloguj się przez Google</a>
+        {% else %}
+            <button type="button" class="google-button" disabled>Zaloguj się przez Google</button>
+            <p class="login-google-hint">{{ google_configured ? 'Otwórz aplikację na adresie skonfigurowanym w Google.' : 'Logowanie przez Google nie jest jeszcze skonfigurowane.' }}</p>
+        {% endif %}
 
         <p class="login-footer">Nie masz konta? <a href="{{ path('app_register') }}">Załóż konto</a></p>
     </main>

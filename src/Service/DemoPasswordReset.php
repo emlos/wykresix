@@ -18,7 +18,7 @@ final class DemoPasswordReset
     public function send(string $email): void
     {
         $user = $this->users->loadUserByIdentifier($email);
-        if (!$user || !$user->isActive()) {
+        if (!$user || !$user->isActive() || !$user->hasLocalPassword()) {
             return;
         }
 
@@ -54,7 +54,8 @@ final class DemoPasswordReset
     private function token(User $user): ?string
     {
         $message = $this->cache->getItem($this->key($user))->get();
-        if (!$user->isActive() || !$message || !hash_equals($message['password'], hash('sha256', $user->getPassword()))) {
+        if (!$user->isActive() || !$user->hasLocalPassword() || !$message
+            || !hash_equals($message['password'], hash('sha256', $user->getPassword()))) {
             return null;
         }
 

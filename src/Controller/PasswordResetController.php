@@ -27,7 +27,7 @@ final class PasswordResetController extends AbstractController
             }
 
             $reset->send(trim($request->request->getString('email')));
-            $this->addFlash('reset_requested', 'Jeśli konto istnieje i jest aktywne, wiadomość czeka w skrzynce');
+            $this->addFlash('reset_requested', 'Jeśli konto jest aktywne i ma własne hasło, wiadomość czeka w skrzynce');
 
             return $this->redirectToRoute('app_forgot_password');
         }
