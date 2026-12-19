@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\RegistrationType;
 use App\Repository\UserRepository;
+use App\Service\DemoPasswordReset;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -57,7 +58,7 @@ final class RegistrationController extends AbstractController
     }
 
     #[Route('/poczta', name: 'app_demo_mail', methods: ['GET', 'POST'])]
-    public function mail(Request $request): Response
+    public function mail(Request $request, DemoPasswordReset $passwordReset): Response
     {
         if (!$this->hasDemoMail()) {
             throw $this->createNotFoundException();
@@ -67,11 +68,15 @@ final class RegistrationController extends AbstractController
         $pending = $request->getSession()->get('pending_activations', []);
         $message = $pending[$email] ?? null;
 
-        return $this->render('registration/mail.html.twig', [
+        $response = $this->render('registration/mail.html.twig', [
             'email' => $email,
             'message' => $message && $message['expires'] >= time() ? $message : null,
+            'reset' => $email !== '' && $passwordReset->available($request) ? $passwordReset->message($email) : null,
             'searched' => $request->isMethod('POST'),
         ]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
     }
 
     #[Route('/activation/{token}', name: 'app_activate', requirements: ['token' => '[a-f0-9]{64}'], methods: ['POST'])]

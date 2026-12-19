@@ -109,6 +109,21 @@
     accent-color: var(--login-accent);
 }
 
+.login-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.login-options a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--login-accent);
+    font-size: 0.9rem;
+}
+
 .login-submit {
     width: 100%;
     min-height: 48px;

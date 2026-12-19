@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nowe hasło | Wykresix{% endblock %}
+{% block content_class %} login-page{% endblock %}
+
+{% block body %}
+    <main class="login-card" aria-labelledby="reset-title">
+        <div class="login-heading">
+            <h1 id="reset-title">Ustaw nowe hasło</h1>
+        </div>
+
+        {% if form %}
+            {{ form_start(form, {attr: {class: 'registration-form'}}) }}
+                {{ form_errors(form) }}
+                {% include 'registration/_password_fields.html.twig' with {password: form.plainPassword} only %}
+                <button class="login-submit" type="submit">Zapisz nowe hasło</button>
+            {{ form_end(form) }}
+        {% else %}
+            <p class="login-error" role="alert">Link jest nieważny, wygasł lub został już użyty.</p>
+            <a class="login-submit login-submit-link" href="{{ path('app_forgot_password') }}">Poproś o nowy link</a>
+        {% endif %}
+    </main>
+{% endblock %}

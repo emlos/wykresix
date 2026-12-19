@@ -43,10 +43,15 @@
                     <button type="button" class="login-password-toggle" aria-controls="password" aria-label="Pokaż hasło" data-password-toggle hidden>Pokaż</button>
                 </div>
             </div>
-            <label class="login-remember">
-                <input type="checkbox" name="_remember_me" value="1">
-                Zapamiętaj mnie
-            </label>
+            <div class="login-options">
+                <label class="login-remember">
+                    <input type="checkbox" name="_remember_me" value="1">
+                    Zapamiętaj mnie
+                </label>
+                {% if password_reset_available %}
+                    <a href="{{ path('app_forgot_password') }}">Nie pamiętasz hasła?</a>
+                {% endif %}
+            </div>
             <button type="submit" class="login-submit">Zaloguj się</button>
         </form>
 

@@ -7,7 +7,7 @@
     <main class="login-card" aria-labelledby="mail-title">
         <div class="login-heading">
             <h1 id="mail-title">Poczta demo</h1>
-            <p>Wpisz adres podany przy rejestracji. Skrzynka działa w tej samej przeglądarce.</p>
+            <p>Wpisz adres e-mail, żeby zobaczyć wiadomości od Wykresix.</p>
         </div>
 
         <form class="registration-form" method="post" action="{{ path('app_demo_mail') }}">
@@ -27,8 +27,16 @@
                     <button type="submit" class="login-submit">Aktywuj konto</button>
                 </form>
             </article>
-        {% elseif searched %}
-            <p class="login-notice" role="status">Nie ma wiadomości dla tego adresu w tej sesji.</p>
+        {% endif %}
+
+        {% if reset %}
+            <article class="demo-message">
+                <h2>Reset hasła Wykresix</h2>
+                <p>Do: {{ email }}</p>
+                <a class="login-submit login-submit-link" href="{{ path('app_reset_password', {id: reset.id, token: reset.token}) }}">Ustaw nowe hasło</a>
+            </article>
+        {% elseif searched and not message %}
+            <p class="login-notice" role="status">Nie ma wiadomości dla tego adresu.</p>
         {% endif %}
 
         <p class="login-footer"><a href="{{ path('app_login') }}">Wróć do logowania</a></p>

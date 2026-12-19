@@ -14,4 +14,10 @@ Docker sam zainstaluje zależności, ustawi lokalny klucz i wykona migracje SQLi
 Jak w logu będzie `Development Server ... started`, otwórz [localhost:8000](http://localhost:8000).
 Następnym razem wystarczy `docker compose up`.
 
-Jeśli Docker już działał przed pobraniem zmian, wykonaj `docker compose restart app`.
+Jeśli Docker już działał przed pobraniem zmian, wykonaj `docker compose up -d`.
+
+## Reset hasła
+
+Lokalnie wejdź na [localhost:8000](http://localhost:8000) i wybierz „Nie pamiętasz hasła?”.
+Link pojawi się w `/poczta`. To skrzynka demo, nie wysyła prawdziwych maili.
+Nie wystawiaj portu Dockera poza localhost.
