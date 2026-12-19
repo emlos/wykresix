@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Form\NewPasswordType;
+use App\Service\DemoMailboxAccess;
 use App\Service\DemoPasswordReset;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,9 +15,9 @@ use Symfony\Component\Routing\Attribute\Route;
 final class PasswordResetController extends AbstractController
 {
     #[Route('/przypomnij-haslo', name: 'app_forgot_password', methods: ['GET', 'POST'])]
-    public function forgot(Request $request, DemoPasswordReset $reset): Response
+    public function forgot(Request $request, DemoPasswordReset $reset, DemoMailboxAccess $mailbox): Response
     {
-        if (!$reset->available($request)) {
+        if (!$mailbox->available($request)) {
             throw $this->createNotFoundException();
         }
 
@@ -40,10 +41,11 @@ final class PasswordResetController extends AbstractController
         int $id,
         string $token,
         DemoPasswordReset $reset,
+        DemoMailboxAccess $mailbox,
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $entityManager,
     ): Response {
-        if (!$reset->available($request)) {
+        if (!$mailbox->available($request)) {
             throw $this->createNotFoundException();
         }
 
@@ -59,6 +61,7 @@ final class PasswordResetController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $user->setPassword($hasher->hashPassword($user, $form->get('plainPassword')->getData()));
+            $user->invalidateTrustedDevices();
             $entityManager->flush();
             $reset->remove($user);
 

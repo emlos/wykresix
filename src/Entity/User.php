@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Scheb\TwoFactorBundle\Model\TrustedDeviceInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -13,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'app_user')]
 #[UniqueEntity('email', message: 'Ten adres e-mail jest już używany.')]
 #[UniqueEntity('username', message: 'Ta nazwa użytkownika jest już zajęta.')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, TrustedDeviceInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -45,6 +46,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $twoFactorEnabled = false;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $trustedTokenVersion = 0;
 
     //data zalozenia konta
     #[ORM\Column(nullable: true)]
@@ -128,6 +135,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function isTwoFactorEnabled(): bool
+    {
+        return $this->twoFactorEnabled;
+    }
+
+    public function setTwoFactorEnabled(bool $enabled): void
+    {
+        $this->twoFactorEnabled = $enabled;
+        $this->invalidateTrustedDevices();
+    }
+
+    public function getTrustedTokenVersion(): int
+    {
+        return $this->trustedTokenVersion;
+    }
+
+    public function invalidateTrustedDevices(): void
+    {
+        ++$this->trustedTokenVersion;
     }
 
     public function __serialize(): array

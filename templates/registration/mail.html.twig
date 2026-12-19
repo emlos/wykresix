@@ -35,10 +35,37 @@
                 <p>Do: {{ email }}</p>
                 <a class="login-submit login-submit-link" href="{{ path('app_reset_password', {id: reset.id, token: reset.token}) }}">Ustaw nowe hasło</a>
             </article>
-        {% elseif searched and not message %}
+        {% endif %}
+
+        {% if two_factor_change %}
+            <article class="demo-message">
+                <h2>{{ two_factor_change.enable ? 'Włączenie weryfikacji dwuetapowej' : 'Wyłączenie weryfikacji dwuetapowej' }}</h2>
+                <p>Do: {{ email }}</p>
+                <form method="post" action="{{ path('app_two_factor_confirm', {token: two_factor_change.token}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('two_factor_confirm_' ~ two_factor_change.token) }}">
+                    <button class="login-submit" type="submit">Potwierdź zmianę</button>
+                </form>
+            </article>
+        {% endif %}
+
+        {% if two_factor_code is not null %}
+            <article class="demo-message">
+                <h2>Kod logowania Wykresix</h2>
+                <p>Do: {{ email }}</p>
+                <p><strong class="demo-code">{{ two_factor_code }}</strong></p>
+            </article>
+        {% endif %}
+
+        {% if searched and not (message or reset or two_factor_change or two_factor_code is not null) %}
             <p class="login-notice" role="status">Nie ma wiadomości dla tego adresu.</p>
         {% endif %}
 
-        <p class="login-footer"><a href="{{ path('app_login') }}">Wróć do logowania</a></p>
+        <p class="login-footer">
+            {% if is_granted('IS_AUTHENTICATED_2FA_IN_PROGRESS') %}
+                <a href="{{ path('app_two_factor') }}">Wróć do wpisywania kodu</a>
+            {% else %}
+                <a href="{{ path('app_login') }}">Wróć do logowania</a>
+            {% endif %}
+        </p>
     </main>
 {% endblock %}

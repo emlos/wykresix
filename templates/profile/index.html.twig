@@ -53,6 +53,37 @@
         </label>
     </section>
 
+    <section class="card form-card">
+        <h2>Weryfikacja dwuetapowa</h2>
+        <p>Status: <strong>{{ user.twoFactorEnabled ? 'Włączona' : 'Wyłączona' }}</strong></p>
+
+        {% for message in app.flashes('two_factor_success') %}
+            <p class="flash-success" role="status">{{ message }}</p>
+        {% endfor %}
+        {% for message in app.flashes('two_factor_error') %}
+            <p class="chart-filter-error" role="alert">{{ message }}</p>
+        {% endfor %}
+        {% for message in app.flashes('two_factor_pending') %}
+            <p role="status">{{ message }} <a href="{{ path('app_demo_mail') }}">/poczta</a>.</p>
+        {% endfor %}
+
+        {% if mailbox_available %}
+            <form method="post" action="{{ path('app_two_factor_request') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('two_factor_change') }}">
+                {% if user.twoFactorEnabled %}
+                    <div class="form-group">
+                        <label for="two-factor-password">Obecne hasło</label>
+                        <input class="form-control" type="password" id="two-factor-password" name="password"
+                               autocomplete="current-password" required>
+                    </div>
+                {% endif %}
+                <div class="form-actions">
+                    <button class="btn-primary" type="submit">{{ user.twoFactorEnabled ? 'Wyłącz weryfikację' : 'Włącz weryfikację' }}</button>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+
     <section>
         <h2>Konto i dane</h2>
         <button type="button" >Zmień e-mail</button>

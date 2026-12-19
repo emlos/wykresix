@@ -27,7 +27,25 @@ security:
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 2592000
+                signature_properties: [password, trustedTokenVersion]
+            login_throttling:
+                max_attempts: 5
+                interval: '5 minutes'
+            two_factor:
+                auth_form_path: app_two_factor
+                check_path: app_two_factor_check
+                default_target_path: app_dashboard
+                always_use_default_target_path: true
+                enable_csrf: true
+                remember_me_sets_trusted: false
             logout:
                 path: app_logout
                 target: app_home
                 enable_csrf: true
+
+    access_control:
+        - { path: '^/weryfikacja(?:/sprawdz)?$', roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+        - { path: '^/(logowanie|rejestracja|poczta|wyloguj|przypomnij-haslo)$', roles: PUBLIC_ACCESS }
+        - { path: '^/(activation|reset-hasla)/', roles: PUBLIC_ACCESS }
+        - { path: '^/$', roles: PUBLIC_ACCESS }
+        - { path: '^/', roles: ROLE_USER }

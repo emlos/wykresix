@@ -170,6 +170,21 @@
     text-underline-offset: 3px;
 }
 
+.login-cancel {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--login-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.demo-code {
+    font: 700 1.5rem monospace;
+    letter-spacing: 0.15em;
+}
+
 .password-rules + .login-field,
 .registration-passwords,
 .registration-form .login-submit,

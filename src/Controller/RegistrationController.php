@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\RegistrationType;
 use App\Repository\UserRepository;
+use App\Security\DemoMailTwoFactor;
+use App\Service\DemoMailboxAccess;
 use App\Service\DemoPasswordReset;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -58,7 +60,7 @@ final class RegistrationController extends AbstractController
     }
 
     #[Route('/poczta', name: 'app_demo_mail', methods: ['GET', 'POST'])]
-    public function mail(Request $request, DemoPasswordReset $passwordReset): Response
+    public function mail(Request $request, DemoPasswordReset $passwordReset, DemoMailTwoFactor $twoFactor, DemoMailboxAccess $mailbox): Response
     {
         if (!$this->hasDemoMail()) {
             throw $this->createNotFoundException();
@@ -67,11 +69,18 @@ final class RegistrationController extends AbstractController
         $email = strtolower(trim($request->request->getString('email')));
         $pending = $request->getSession()->get('pending_activations', []);
         $message = $pending[$email] ?? null;
+        $local = $email !== '' && $mailbox->available($request);
+        $change = $request->getSession()->get('demo_two_factor_change');
+        $showChange = $local && $change && $change['email'] === $email && $change['expires'] > time()
+            && $this->isGranted('ROLE_USER') && $this->getUser()->getUserIdentifier() === $email;
 
         $response = $this->render('registration/mail.html.twig', [
             'email' => $email,
             'message' => $message && $message['expires'] >= time() ? $message : null,
-            'reset' => $email !== '' && $passwordReset->available($request) ? $passwordReset->message($email) : null,
+            'reset' => $local ? $passwordReset->message($email) : null,
+            'two_factor_change' => $showChange ? $change : null,
+            'two_factor_code' => $local && $this->isGranted('IS_AUTHENTICATED_2FA_IN_PROGRESS')
+                ? $twoFactor->mailboxCode($request, $email) : null,
             'searched' => $request->isMethod('POST'),
         ]);
         $response->headers->set('Cache-Control', 'no-store');
