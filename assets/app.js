@@ -1,17 +1,16 @@
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 import './styles/login.css';
+import './registration.js';
 
-const passwordToggle = document.querySelector('.login-password-toggle');
-
-if (passwordToggle) {
-    const password = document.getElementById('password');
+for (const passwordToggle of document.querySelectorAll('[data-password-toggle]')) {
+    const password = document.getElementById(passwordToggle.getAttribute('aria-controls'));
     passwordToggle.hidden = false;
 
     passwordToggle.addEventListener('click', () => {
         const showPassword = password.type === 'password';
         password.type = showPassword ? 'text' : 'password';
         passwordToggle.textContent = showPassword ? 'Ukryj' : 'Pokaż';
-        passwordToggle.setAttribute('aria-label', passwordToggle.textContent + ' hasło');
+        passwordToggle.setAttribute('aria-label', passwordToggle.textContent + ' ' + (passwordToggle.dataset.passwordName || 'hasło'));
     });
 }

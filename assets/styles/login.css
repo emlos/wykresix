@@ -109,6 +109,21 @@
     accent-color: var(--login-accent);
 }
 
+.login-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.login-options a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--login-accent);
+    font-size: 0.9rem;
+}
+
 .login-submit {
     width: 100%;
     min-height: 48px;
@@ -123,6 +138,52 @@
 
 .login-submit:hover {
     background: #3a1d4b;
+}
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.8rem 0;
+    color: var(--login-muted);
+    font-size: 0.9rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--login-border);
+}
+
+.google-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #b2a8bc;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--login-accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.google-button[href]:hover {
+    background: #f7f2fa;
+}
+
+.google-button:disabled,
+.login-google-hint {
+    color: var(--login-muted);
+}
+
+.login-google-hint {
+    margin-top: 0.35rem;
+    text-align: center;
+    font-size: 0.85rem;
 }
 
 .login-card :focus-visible {
@@ -155,6 +216,131 @@
     text-underline-offset: 3px;
 }
 
+.login-cancel {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--login-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.demo-code {
+    font: 700 1.5rem monospace;
+    letter-spacing: 0.15em;
+}
+
+.password-rules + .login-field,
+.registration-passwords,
+.registration-form .login-submit,
+.demo-message,
+.registration-form + .login-notice {
+    margin-top: 1rem;
+}
+
+.registration-form ul:not(.password-rules) {
+    padding-left: 1.25rem;
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+.password-strength,
+.password-rules {
+    margin-top: 0.65rem;
+    color: var(--login-muted);
+    font-size: 0.9rem;
+}
+
+.password-meter {
+    height: 6px;
+    margin-top: 0.35rem;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #eae4ee;
+}
+
+.password-meter span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: currentColor;
+    transition: width 200ms ease, color 200ms ease;
+}
+
+[data-level="weak"] .password-meter span {
+    width: 33%;
+    color: #b91c1c;
+}
+
+[data-level="medium"] .password-meter span {
+    width: 66%;
+    color: #a16207;
+}
+
+[data-level="strong"] .password-meter span {
+    width: 100%;
+    color: #16704b;
+}
+
+.password-rules {
+    list-style: none;
+}
+
+.password-rules li::before {
+    content: '○';
+    display: inline-block;
+    width: 1.25rem;
+}
+
+.password-rules .met {
+    color: #16704b;
+}
+
+.password-rules .met::before {
+    content: '✓';
+}
+
+.login-notice,
+.demo-message {
+    padding: 0.75rem;
+    border: 1px solid var(--login-border);
+    border-radius: 8px;
+    background: #f7f2fa;
+    overflow-wrap: anywhere;
+}
+
+.login-notice {
+    margin-bottom: 1rem;
+}
+
+.login-notice a,
+.login-error a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.demo-message h2 {
+    font-size: 1rem;
+}
+
+.demo-message .login-submit {
+    margin-top: 0.75rem;
+}
+
+.login-submit-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .password-meter span {
+        transition: none;
+    }
+}
+
 @media (min-width: 600px) {
     .login-page {
         padding-top: 4rem;
@@ -162,5 +348,40 @@
 
     .login-card {
         padding: 2rem;
+    }
+}
+
+@media (min-width: 760px) {
+    .registration-page {
+        padding-block: 1.25rem 1rem;
+    }
+
+    .registration-page .login-card {
+        max-width: 860px;
+        padding-block: 1.5rem;
+    }
+
+    .registration-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .registration-columns .login-field + .login-field {
+        margin-top: 0.75rem;
+    }
+
+    .registration-passwords {
+        margin-top: 0;
+        padding-left: 1.25rem;
+        border-left: 1px solid var(--login-border);
+    }
+
+    .registration-page .login-submit {
+        display: block;
+        width: auto;
+        min-width: 13rem;
+        margin-left: auto;
+        padding: 0 1.25rem;
     }
 }

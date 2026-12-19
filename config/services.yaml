@@ -19,5 +19,12 @@ services:
     App\:
         resource: '../src/'
 
+    App\Security\GoogleClient:
+        arguments:
+            $options:
+                clientId: '%env(GOOGLE_OAUTH_CLIENT_ID)%'
+                clientSecret: '%env(GOOGLE_OAUTH_CLIENT_SECRET)%'
+                redirectUri: '%env(GOOGLE_OAUTH_REDIRECT_URI)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

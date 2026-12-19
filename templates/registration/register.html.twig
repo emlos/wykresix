@@ -1,17 +1,32 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Rejestracja | Wykresix{% endblock %}
+{% block content_class %} login-page registration-page{% endblock %}
 
 {% block body %}
-    <main>
-        <h1>Rejestracja</h1>
+    <main class="login-card" aria-labelledby="registration-title">
+        <div class="login-heading">
+            <h1 id="registration-title">Załóż konto</h1>
+            <p>Zacznij zapisywać swoje pomiary.</p>
+        </div>
 
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button type="submit">Zarejestruj się</button>
+        {{ form_start(form, {attr: {class: 'registration-form'}}) }}
+            {{ form_errors(form) }}
+            <div class="registration-columns">
+                <div>
+                    {% for field in [form.firstName, form.lastName, form.email, form.username] %}
+                        {{ form_row(field, {row_attr: {class: 'login-field'}}) }}
+                    {% endfor %}
+                </div>
+
+                <div class="registration-passwords">
+                    {% include 'registration/_password_fields.html.twig' with {password: form.plainPassword} only %}
+                </div>
+            </div>
+
+            <button type="submit" class="login-submit">Zarejestruj się</button>
         {{ form_end(form) }}
 
-        <p>Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a>.</p>
-        <p><a href="{{ path('app_home') }}">Strona główna</a></p>
+        <p class="login-footer">Masz już konto? <a href="{{ path('app_login') }}">Zaloguj się</a></p>
     </main>
 {% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Weryfikacja logowania | Wykresix{% endblock %}
+{% block content_class %} login-page{% endblock %}
+
+{% block body %}
+    <main class="login-card" aria-labelledby="two-factor-title">
+        <div class="login-heading">
+            <h1 id="two-factor-title">Weryfikacja logowania</h1>
+            {% if mailbox_available %}
+                <p>Wpisz 6-cyfrowy kod z <a href="{{ path('app_demo_mail') }}" target="_blank" rel="noopener">/poczta</a>. Kod jest ważny 5 minut.</p>
+            {% else %}
+                <p>Poczta demo jest dostępna tylko na localhost.</p>
+            {% endif %}
+        </div>
+
+        {% if mailbox_available %}
+            {% if authenticationError %}
+                <p class="login-error" role="alert">Kod jest nieprawidłowy, wygasł lub przekroczono limit prób. Możesz anulować i wrócić do logowania.</p>
+            {% endif %}
+            <form method="post" action="{{ checkPathUrl ?: path(checkPathRoute) }}">
+                {% if isCsrfProtectionEnabled %}
+                    <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+                {% endif %}
+                <div class="login-field">
+                    <label for="verification-code">Kod weryfikacyjny</label>
+                    <input type="text" id="verification-code" name="{{ authCodeParameterName }}" inputmode="numeric"
+                           autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                </div>
+
+                {% if displayTrustedOption %}
+                    <label class="login-remember">
+                        <input type="checkbox" name="{{ trustedParameterName }}" value="1">
+                        Zapamiętaj to urządzenie na 30 dni
+                    </label>
+                {% endif %}
+                <button class="login-submit" type="submit">Potwierdź kod</button>
+            </form>
+        {% endif %}
+
+        <form class="login-footer" method="post" action="{{ path('app_logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button type="submit" class="login-cancel">Anuluj logowanie</button>
+        </form>
+    </main>
+{% endblock %}

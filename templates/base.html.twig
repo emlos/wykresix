@@ -4,27 +4,31 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Wykresix{% endblock %}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ app.request.basePath }}/logo.svg">
         {{ importmap('app') }}
     </head>
     <body>
         {% set currentRoute = app.request.attributes.get('_route') %}
+        {% set signedIn = is_granted('ROLE_USER') %}
 
         <header class="navbar">
             <div class="navbar-left">
-                {% if app.user %}
+                {% if signedIn %}
                     <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Otwórz menu">☰</button>
                 {% endif %}
-                <a href="{{ app.user ? path('app_dashboard') : path('app_home') }}" class="navbar-brand">Wykresix</a>
+                <a href="{{ signedIn ? path('app_dashboard') : path('app_home') }}" class="navbar-brand">Wykresix</a>
             </div>
 
             <div class="navbar-right">
-                {% if app.user %}
+                {% if signedIn %}
                     <span class="navbar-user">Witaj, {{ app.user.username }}</span>
                     <form method="post" action="{{ path('app_logout') }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
                         <button type="submit" class="btn-logout">Wyloguj</button>
                     </form>
-                {% elseif currentRoute != 'app_login' %}
+                {% elseif currentRoute in ['app_login', 'app_register'] %}
+                    <a href="{{ path('app_home') }}" class="nav-link nav-home">Strona główna</a>
+                {% elseif currentRoute not in ['app_home', 'app_demo_mail', 'app_activate', 'app_forgot_password', 'app_reset_password', 'app_two_factor'] %}
                     <a href="{{ path('app_login') }}" class="nav-link">Logowanie</a>
                     <a href="{{ path('app_register') }}" class="btn-primary-sm">Rejestracja</a>
                 {% endif %}
@@ -32,7 +36,7 @@
         </header>
 
         <div class="app-layout">
-            {% if app.user %}
+            {% if signedIn %}
                 <aside class="sidebar" id="appSidebar">
                     <nav class="sidebar-nav">
                         <a href="{{ path('app_dashboard') }}" class="sidebar-link {{ currentRoute == 'app_dashboard' ? 'active' : '' }}">

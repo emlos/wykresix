@@ -18,7 +18,17 @@
             <p class="flash-success" role="status">{{ message }}</p>
         {% endfor %}
 
-        {% if error %}
+        {% for message in app.flashes('google_error') %}
+            <p class="login-error" role="alert">{{ message }}</p>
+        {% endfor %}
+
+        {% for message in app.flashes('activation_pending') %}
+            <p class="login-notice" role="status">{{ message }} <a href="{{ path('app_demo_mail') }}">/poczta</a>, a potem się zaloguj.</p>
+        {% endfor %}
+
+        {% if activation_required %}
+            <p class="login-error" role="alert">Potwierdź adres e-mail przed zalogowaniem. <a href="{{ path('app_demo_mail') }}">Otwórz pocztę</a>.</p>
+        {% elseif error %}
             <p class="login-error" role="alert">Nieprawidłowy e-mail lub hasło.</p>
         {% endif %}
 
@@ -34,15 +44,28 @@
                 <label for="password">Hasło</label>
                 <div class="login-password">
                     <input type="password" id="password" name="_password" autocomplete="current-password" required>
-                    <button type="button" class="login-password-toggle" aria-controls="password" aria-label="Pokaż hasło" hidden>Pokaż</button>
+                    <button type="button" class="login-password-toggle" aria-controls="password" aria-label="Pokaż hasło" data-password-toggle hidden>Pokaż</button>
                 </div>
             </div>
-            <label class="login-remember">
-                <input type="checkbox" name="_remember_me" value="1">
-                Zapamiętaj mnie
-            </label>
+            <div class="login-options">
+                <label class="login-remember">
+                    <input type="checkbox" name="_remember_me" value="1">
+                    Zapamiętaj mnie
+                </label>
+                {% if password_reset_available %}
+                    <a href="{{ path('app_forgot_password') }}">Nie pamiętasz hasła?</a>
+                {% endif %}
+            </div>
             <button type="submit" class="login-submit">Zaloguj się</button>
         </form>
+
+        <p class="login-divider">lub</p>
+        {% if google_available %}
+            <a class="google-button" href="{{ path('app_google_start') }}">Zaloguj się przez Google</a>
+        {% else %}
+            <button type="button" class="google-button" disabled>Zaloguj się przez Google</button>
+            <p class="login-google-hint">{{ google_configured ? 'Otwórz aplikację na adresie skonfigurowanym w Google.' : 'Logowanie przez Google nie jest jeszcze skonfigurowane.' }}</p>
+        {% endif %}
 
         <p class="login-footer">Nie masz konta? <a href="{{ path('app_register') }}">Załóż konto</a></p>
     </main>

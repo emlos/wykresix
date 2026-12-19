@@ -1,0 +1,12 @@
+scheb_two_factor:
+    security_tokens:
+        - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+        - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
+        - Symfony\Component\Security\Core\Authentication\Token\RememberMeToken
+    trusted_device:
+        enabled: true
+        lifetime: 2592000
+        extend_lifetime: false
+        cookie_name: wykresix_trusted_device
+        cookie_secure: auto
+        cookie_same_site: lax
