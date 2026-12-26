@@ -1,16 +1,22 @@
 {% extends 'base.html.twig' %}
 
-{% block body %}
-    <main>
-        <h1>Wykresix</h1>
+{% block content_class %} home-page{% endblock %}
 
-        {% if app.user %}
-            <p><a href="{{ path('app_dashboard') }}">Przejdź do panelu</a></p>
-        {% else %}
-            <form method="get" action="{{ path('app_login') }}">
-                <button type="submit">Zaloguj się</button>
-            </form>
-            <p>Nie masz konta? <a href="{{ path('app_register') }}">Załóż je już dziś</a>.</p>
-        {% endif %}
+{% block body %}
+    <main class="card home-card">
+        <img class="home-logo" src="{{ app.request.basePath }}/logo.svg" width="88" height="88" alt="">
+        <h1>Wykresix</h1>
+        <p>Zapisuj pomiary i śledź postępy na wykresach.</p>
+
+        <div class="home-actions">
+            {% if is_granted('ROLE_USER') %}
+                <a class="btn-primary" href="{{ path('app_dashboard') }}">Przejdź do panelu</a>
+            {% elseif is_granted('IS_AUTHENTICATED_2FA_IN_PROGRESS') %}
+                <a class="btn-primary" href="{{ path('app_two_factor') }}">Wróć do weryfikacji</a>
+            {% else %}
+                <a class="btn-primary" href="{{ path('app_login') }}">Zaloguj się</a>
+                <a class="btn-secondary" href="{{ path('app_register') }}">Załóż konto</a>
+            {% endif %}
+        </div>
     </main>
 {% endblock %}

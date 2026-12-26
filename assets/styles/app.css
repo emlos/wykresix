@@ -71,6 +71,15 @@ body {
     color: #ffffff;
 }
 
+.nav-home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.65rem;
+    border: 1px solid #fff5;
+    border-radius: 6px;
+}
+
 .btn-logout,
 .btn-primary-sm {
     background-color: #ef4444;
@@ -465,4 +474,50 @@ a.btn-edit-sm:visited {
 a.btn-edit-sm:hover {
     background-color: #4b2760;
     color: #ffffff !important;
+}
+
+.home-page {
+    display: grid;
+    place-items: center;
+    max-width: none;
+    min-width: 0;
+    padding: 1.5rem 1rem;
+}
+
+.home-card {
+    width: 100%;
+    max-width: 480px;
+    margin: 0;
+    padding: clamp(1.5rem, 5vw, 2.75rem);
+    text-align: center;
+}
+
+.home-logo {
+    display: block;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.home-card h1 {
+    font-size: 2rem;
+    letter-spacing: -0.035em;
+}
+
+.home-card p {
+    color: #475569;
+    margin-top: 0.4rem;
+}
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+}
+
+.home-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }

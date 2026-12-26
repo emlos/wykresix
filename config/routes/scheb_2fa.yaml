@@ -1,0 +1,8 @@
+app_two_factor:
+    path: /weryfikacja
+    methods: [GET]
+    controller: scheb_two_factor.form_controller::form
+
+app_two_factor_check:
+    path: /weryfikacja/sprawdz
+    methods: [POST]

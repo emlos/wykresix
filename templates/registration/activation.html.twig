@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Aktywacja konta | Wykresix{% endblock %}
+{% block content_class %} login-page{% endblock %}
+
+{% block body %}
+    <main class="login-card" aria-labelledby="activation-title">
+        <div class="login-heading">
+            {% if activated %}
+                <h1 id="activation-title">Konto aktywne</h1>
+                <p>Konto zostało pomyślnie utworzone i aktywowane. Możesz się zalogować.</p>
+            {% else %}
+                <h1 id="activation-title">Nie udało się aktywować konta</h1>
+                <p>Link jest nieważny, wygasł lub został już użyty.</p>
+            {% endif %}
+        </div>
+        <a class="login-submit login-submit-link" href="{{ path(activated ? 'app_login' : 'app_demo_mail') }}">
+            {{ activated ? 'Przejdź do logowania' : 'Wróć do poczty' }}
+        </a>
+    </main>
+{% endblock %}

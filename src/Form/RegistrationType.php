@@ -5,12 +5,9 @@ namespace App\Form;
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
 
 final class RegistrationType extends AbstractType
 {
@@ -35,18 +32,7 @@ final class RegistrationType extends AbstractType
                 'label' => 'Nazwa użytkownika *',
                 'attr' => ['autocomplete' => 'username'],
             ])
-            ->add('plainPassword', RepeatedType::class, [
-                'type' => PasswordType::class,
-                'mapped' => false,
-                'first_options' => ['label' => 'Hasło *'],
-                'second_options' => ['label' => 'Powtórz hasło *'],
-                'options' => ['attr' => ['autocomplete' => 'new-password']],
-                'invalid_message' => 'Hasła muszą być takie same.',
-                'constraints' => [
-                    new Assert\NotBlank(message: 'Podaj hasło.'),
-                    new Assert\Length(min: 6, minMessage: 'Hasło musi mieć co najmniej 6 znaków.'),
-                ],
-            ]);
+            ->add('plainPassword', NewPasswordType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

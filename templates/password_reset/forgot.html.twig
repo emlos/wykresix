@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Przypomnienie hasła | Wykresix{% endblock %}
+{% block content_class %} login-page{% endblock %}
+
+{% block body %}
+    <main class="login-card" aria-labelledby="forgot-title">
+        <div class="login-heading">
+            <h1 id="forgot-title">Nie pamiętasz hasła?</h1>
+            <p>Podaj adres e-mail swojego konta.</p>
+        </div>
+
+        {% for message in app.flashes('reset_requested') %}
+            <p class="login-notice" role="status">{{ message }} <a href="{{ path('app_demo_mail') }}">/poczta</a>.</p>
+        {% endfor %}
+
+        <form class="registration-form" method="post" action="{{ path('app_forgot_password') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('forgot_password') }}">
+            <div class="login-field">
+                <label for="reset-email">E-mail</label>
+                <input type="email" id="reset-email" name="email" autocomplete="email" required>
+            </div>
+            <button class="login-submit" type="submit">Wyślij link do resetu</button>
+        </form>
+
+        <p class="login-footer"><a href="{{ path('app_login') }}">Wróć do logowania</a></p>
+    </main>
+{% endblock %}
