@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dodaj cel — {{ series.name ?: 'Seria' }}{% endblock %}
+
+{% block body %}
+    <div>
+        <h1>Dodaj cel dla serii: {{ series.name ?: 'Seria bez nazwy' }} ({{ series.unit }})</h1>
+
+        {{ form_start(form) }}
+        {{ form_row(form.targetValue) }}
+        {{ form_row(form.targetDate) }}
+
+        <div>
+            <button type="submit">Zapisz cel</button>
+            <a href="{{ path('app_series_show', { id: series.id }) }}">Anuluj</a>
+        </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
