@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\Goal;
 
 #[IsGranted('ROLE_USER')]
 final class ChartController extends AbstractController
@@ -73,6 +74,29 @@ final class ChartController extends AbstractController
                 'min' => min($values),
                 'max' => max($values),
             ];
+        }
+
+        $goal = null;
+        $goalProgress = null;
+
+        if ($selectedSeries !== null) {
+            $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $selectedSeries]);
+
+            if ($goal !== null && count($values) > 0) {
+                $targetValue = $goal->getTargetValue();
+                $latestValue = end($values);
+                $achieved = $latestValue >= $targetValue;
+                $remaining = max(0, round($targetValue - $latestValue, 2));
+                $percent = $targetValue > 0 ? min(100, round(($latestValue / $targetValue) * 100, 1)) : 0;
+
+                $goalProgress = [
+                    'target' => $targetValue,
+                    'latest' => $latestValue,
+                    'achieved' => $achieved,
+                    'remaining' => $remaining,
+                    'percent' => max(0, $percent),
+                ];
+            }
         }
 
         if ($exportPdf) {
@@ -147,6 +171,8 @@ final class ChartController extends AbstractController
             'compareLabels' => $compareLabels,
             'compareDatasets' => $compareDatasets,
             'hasDateRange' => $from !== '' || $to !== '',
+            'goal' => $goal,
+            'goalProgress' => $goalProgress,
         ]);
     }
 
