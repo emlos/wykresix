@@ -76,6 +76,21 @@
                         </div>
                     </div>
 
+                    {% if goalProgress %}
+                        <div class="stat-box">
+                            <div class="stat-label">
+                                Cel: {{ goalProgress.target }} {{ selectedSeries.unit }}
+                                {% if goalProgress.achieved %}
+                                    — Osiągnięto!
+                                {% else %}
+                                    — zostało {{ goalProgress.remaining }} {{ selectedSeries.unit }}
+                                {% endif %}
+                            </div>
+                            <progress value="{{ goalProgress.percent }}" max="100"></progress>
+                            <span>{{ goalProgress.percent }}%</span>
+                        </div>
+                    {% endif %}
+
                     <div class="chart-wrapper">
                         <canvas id="seriesChart"></canvas>
                     </div>
@@ -131,22 +146,40 @@
                     const unit = {{ selectedSeries.unit|json_encode|raw }};
                     const seriesName = {{ (selectedSeries.name ?: 'Seria bez nazwy')|json_encode|raw }};
 
+                    const labels = {{ labels|json_encode|raw }};
+                    const goalTarget = {{ goal ? goal.targetValue|json_encode|raw : 'null' }};
+
+                    const datasets = [{
+                        label: `${seriesName} [${unit}]`,
+                        data: {{ values|json_encode|raw }},
+                        borderColor: '#4b2760',
+                        backgroundColor: 'rgba(157, 143, 218, 0.22)',
+                        pointBackgroundColor: '#9d8fda',
+                        pointBorderColor: '#4b2760',
+                        borderWidth: 2,
+                        pointRadius: 5,
+                        fill: true,
+                        tension: 0.2
+                    }];
+
+                    if (goalTarget !== null) {
+                        datasets.push({
+                            label: `Cel [${unit}]`,
+                            data: labels.map(() => goalTarget),
+                            borderColor: '#16a34a',
+                            borderDash: [6, 6],
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0
+                        });
+                    }
+
                     new Chart(ctx, {
                         type: 'line',
                         data: {
-                            labels: {{ labels|json_encode|raw }},
-                            datasets: [{
-                                label: `${seriesName} [${unit}]`,
-                                data: {{ values|json_encode|raw }},
-                                borderColor: '#4b2760',
-                                backgroundColor: 'rgba(157, 143, 218, 0.22)',
-                                pointBackgroundColor: '#9d8fda',
-                                pointBorderColor: '#4b2760',
-                                borderWidth: 2,
-                                pointRadius: 5,
-                                fill: true,
-                                tension: 0.2
-                            }]
+                            labels: labels,
+                            datasets: datasets
                         },
                         options: {
                             responsive: true,

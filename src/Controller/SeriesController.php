@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Entity\Goal;
 
 #[IsGranted('ROLE_USER')]
 class SeriesController extends AbstractController
@@ -38,6 +39,16 @@ class SeriesController extends AbstractController
             $series->setUser($this->getUser());
 
             $entityManager->persist($series);
+
+            $goalTargetValue = $form->get('goalTargetValue')->getData();
+            if ($goalTargetValue !== null) {
+                $goal = new Goal();
+                $goal->setSeries($series);
+                $goal->setTargetValue((float) $goalTargetValue);
+                $goal->setTargetDate($form->get('goalTargetDate')->getData());
+                $entityManager->persist($goal);
+            }
+
             $entityManager->flush();
 
             $this->addFlash('success', 'Nowa seria została utworzona!');
@@ -51,14 +62,16 @@ class SeriesController extends AbstractController
     }
 
     #[Route('/series/{id}', name: 'app_series_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Series $series): Response
+    public function show(Series $series, EntityManagerInterface $entityManager): Response
     {
         if ($series->getUser() !== $this->getUser()) {
             throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
         }
+        $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $series]);
 
         return $this->render('series/show.html.twig', [
             'series' => $series,
+            'goal'=> $goal,
         ]);
     }
 
@@ -85,11 +98,31 @@ class SeriesController extends AbstractController
         if ($series->getUser() !== $this->getUser()) {
             throw $this->createAccessDeniedException('Nie masz dostępu do tej serii.');
         }
+        $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $series]);
 
         $form = $this->createForm(SeriesType::class, $series);
+
+        if ($goal !== null && !$request->isMethod('POST')) {
+            $form->get('goalTargetValue')->setData($goal->getTargetValue());
+            $form->get('goalTargetDate')->setData($goal->getTargetDate());
+        }
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $goalTargetValue = $form->get('goalTargetValue')->getData();
+            $goalTargetDate = $form->get('goalTargetDate')->getData();
+
+            if ($goalTargetValue !== null) {
+                if ($goal === null) {
+                    $goal = new Goal();
+                    $goal->setSeries($series);
+                    $entityManager->persist($goal);
+                }
+                $goal->setTargetValue((float) $goalTargetValue);
+                $goal->setTargetDate($goalTargetDate);
+            }
+
             $entityManager->flush();
 
             $this->addFlash('success', 'Seria została zaktualizowana!');
@@ -99,6 +132,7 @@ class SeriesController extends AbstractController
 
         return $this->render('series/edit.html.twig', [
             'series' => $series,
+            'goal'=> $goal,
             'form' => $form,
         ]);
     }

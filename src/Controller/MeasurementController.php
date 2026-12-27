@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\Goal;
 
 #[IsGranted('ROLE_USER')]
 class MeasurementController extends AbstractController
@@ -54,6 +55,11 @@ class MeasurementController extends AbstractController
 
             $this->addFlash('success', 'Nowy pomiar został dodany!');
 
+            $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $measurement->getSeries()]);
+            if ($goal !== null && $measurement->getValue() >= $goal->getTargetValue()) {
+                $this->addFlash('goal_achieved', 'Gratulacje! Osiągnięto cel dla tej serii!');
+            }
+
             return $this->redirectToRoute('app_series_show', [
                 'id' => $measurement->getSeries()->getId(),
             ]);
@@ -89,6 +95,11 @@ class MeasurementController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', 'Pomiar został zaktualizowany!');
+
+            $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $measurement->getSeries()]);
+            if ($goal !== null && $measurement->getValue() >= $goal->getTargetValue()) {
+                $this->addFlash('goal_achieved', 'Gratulacje! Osiągnięto cel dla tej serii!');
+            }
 
             return $this->redirectToRoute('app_series_show', [
                 'id' => $measurement->getSeries()->getId(),

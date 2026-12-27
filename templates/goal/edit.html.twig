@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edytuj cel — {{ series.name ?: 'Seria' }}{% endblock %}
+
+{% block body %}
+    <main>
+        <h1>Edytuj cel dla serii: {{ series.name ?: 'Seria bez nazwy' }} ({{ series.unit }})</h1>
+
+        {{ form_start(form) }}
+        {{ form_row(form.targetValue) }}
+        {{ form_row(form.targetDate) }}
+
+        <div>
+            <button type="submit">Zapisz zmiany</button>
+            <a href="{{ path('app_series_show', { id: series.id }) }}">Anuluj</a>
+        </div>
+        {{ form_end(form) }}
+
+        <form method="post" action="{{ path('app_goal_delete', { id: goal.id }) }}" onsubmit="return confirm('Czy na pewno chcesz usunąć ten cel?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_goal_' ~ goal.id) }}">
+            <button type="submit">Usuń cel</button>
+        </form>
+    </main>
+{% endblock %}
