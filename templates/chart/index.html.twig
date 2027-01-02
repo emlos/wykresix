@@ -77,7 +77,7 @@
                     </div>
 
                     {% if goalProgress %}
-                        <div class="stat-box">
+                        <div class="stat-box" style="margin-bottom: 1rem;">
                             <div class="stat-label">
                                 Cel: {{ goalProgress.target }} {{ selectedSeries.unit }}
                                 {% if goalProgress.achieved %}
@@ -88,6 +88,34 @@
                             </div>
                             <progress value="{{ goalProgress.percent }}" max="100"></progress>
                             <span>{{ goalProgress.percent }}%</span>
+                        </div>
+                    {% endif %}
+
+                    {% if milestonesData is not empty %}
+                        <div class="milestones-chart-box">
+                            <div class="stat-label" style="margin-bottom: 0.5rem;">Kamienie milowe</div>
+                            <ul class="milestone-chart-list" role="list">
+                                {% for milestone in milestonesData %}
+                                    <li class="milestone-chart-item">
+                                        <div>
+                                            <strong>{{ milestone.title }}</strong>:
+                                            <span>{{ milestone.targetValue|number_format(2, ',', ' ') }} {{ selectedSeries.unit }}</span>
+                                            {% if milestone.targetDate %}
+                                                <span class="milestone-chart-meta">· termin: {{ milestone.targetDate }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if milestone.achieved %}
+                                            <span class="milestone-badge milestone-badge--achieved">
+                                                Osiągnięto{% if milestone.achievedAt %} ({{ milestone.achievedAt }}){% endif %}
+                                            </span>
+                                        {% else %}
+                                            <span class="milestone-badge milestone-badge--pending">
+                                                Zostało {{ milestone.remaining|number_format(2, ',', ' ') }} {{ selectedSeries.unit }}
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
                         </div>
                     {% endif %}
 
@@ -140,26 +168,34 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
+                const formatPl = (val) => Number(val).toLocaleString('pl-PL', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2
+                });
+
                 {% if selectedSeries and values is not empty %}
                 const ctx = document.getElementById('seriesChart');
                 if (ctx) {
                     const unit = {{ selectedSeries.unit|json_encode|raw }};
                     const seriesName = {{ (selectedSeries.name ?: 'Seria bez nazwy')|json_encode|raw }};
-
                     const labels = {{ labels|json_encode|raw }};
+                    const values = {{ values|json_encode|raw }};
                     const goalTarget = {{ goal ? goal.targetValue|json_encode|raw : 'null' }};
+                    const milestones = {{ milestonesData|json_encode|raw }};
 
                     const datasets = [{
                         label: `${seriesName} [${unit}]`,
-                        data: {{ values|json_encode|raw }},
+                        data: values,
                         borderColor: '#4b2760',
                         backgroundColor: 'rgba(157, 143, 218, 0.22)',
                         pointBackgroundColor: '#9d8fda',
                         pointBorderColor: '#4b2760',
                         borderWidth: 2,
                         pointRadius: 5,
+                        pointStyle: 'circle',
                         fill: true,
-                        tension: 0.2
+                        tension: 0.2,
+                        order: 1
                     }];
 
                     if (goalTarget !== null) {
@@ -167,11 +203,85 @@
                             label: `Cel [${unit}]`,
                             data: labels.map(() => goalTarget),
                             borderColor: '#16a34a',
-                            borderDash: [6, 6],
-                            borderWidth: 2,
+                            backgroundColor: '#16a34a',
+                            borderWidth: 3,
                             pointRadius: 0,
+                            pointHitRadius: 8,
+                            pointStyle: 'line',
                             fill: false,
-                            tension: 0
+                            tension: 0,
+                            order: 2
+                        });
+                    }
+
+                    const milestonePalette = [
+                        '#0284c7',
+                        '#ea580c',
+                        '#e11d48',
+                        '#0f766e',
+                        '#7c3aed',
+                        '#db2777',
+                        '#ca8a04',
+                        '#0891b2',
+                        '#dc2626',
+                        '#4f46e5',
+                    ];
+
+                    const getMilestoneColor = (index) => {
+                        if (index < milestonePalette.length) {
+                            return milestonePalette[index];
+                        }
+                        const hue = (index * 137.508 + 20) % 360;
+                        return `hsl(${Math.round(hue)}, 72%, 42%)`;
+                    };
+
+                    const achievedPoints = labels.map(() => null);
+                    const milestonesByIndex = {};
+
+                    milestones.forEach((m, index) => {
+                        const lineColor = getMilestoneColor(index);
+
+                        datasets.push({
+                            label: `Kamień: ${m.title} (${formatPl(m.targetValue)} ${unit})`,
+                            data: labels.map(() => m.targetValue),
+                            milestoneInfo: m,
+                            borderColor: lineColor,
+                            backgroundColor: lineColor,
+                            borderDash: m.achieved ? [6, 3] : [2, 4],
+                            borderWidth: 1.75,
+                            pointRadius: 0,
+                            pointHitRadius: 8,
+                            pointStyle: 'line',
+                            fill: false,
+                            tension: 0,
+                            order: 3
+                        });
+
+                        if (m.achieved && m.achievedIndex !== null && m.achievedIndex >= 0 && m.achievedIndex < values.length) {
+                            achievedPoints[m.achievedIndex] = values[m.achievedIndex];
+                            if (!milestonesByIndex[m.achievedIndex]) {
+                                milestonesByIndex[m.achievedIndex] = [];
+                            }
+                            milestonesByIndex[m.achievedIndex].push(m);
+                        }
+                    });
+
+                    if (achievedPoints.some((v) => v !== null)) {
+                        datasets.push({
+                            label: 'Punkt osiągnięcia progu',
+                            data: achievedPoints,
+                            isMilestoneMarker: true,
+                            milestonesByIndex: milestonesByIndex,
+                            borderColor: '#4b2760',
+                            backgroundColor: '#f59e0b',
+                            borderWidth: 2,
+                            pointStyle: 'rectRot',
+                            pointRadius: 9,
+                            pointHoverRadius: 11,
+                            pointBorderWidth: 2,
+                            showLine: false,
+                            fill: false,
+                            order: 0
                         });
                     }
 
@@ -185,10 +295,37 @@
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: true },
+                                legend: {
+                                    display: true,
+                                    labels: {
+                                        usePointStyle: true,
+                                        sort: (a, b) => a.datasetIndex - b.datasetIndex
+                                    }
+                                },
                                 tooltip: {
                                     callbacks: {
-                                        label: (context) => `${context.parsed.y} ${unit}`
+                                        label: (context) => {
+                                            const ds = context.dataset;
+
+                                            if (ds.isMilestoneMarker) {
+                                                const items = ds.milestonesByIndex[context.dataIndex] || [];
+                                                return items.map((m) => {
+                                                    const datePart = m.targetDate ? `, termin: ${m.targetDate}` : '';
+                                                    return `★ Osiągnięto: ${m.title} — próg ${formatPl(m.targetValue)} ${unit} (pomiar: ${formatPl(context.parsed.y)} ${unit}${datePart})`;
+                                                });
+                                            }
+
+                                            if (ds.milestoneInfo) {
+                                                const m = ds.milestoneInfo;
+                                                const status = m.achieved
+                                                    ? (m.achievedAt ? `osiągnięto ${m.achievedAt}` : 'osiągnięto')
+                                                    : `zostało ${formatPl(m.remaining)} ${unit}`;
+                                                const datePart = m.targetDate ? `, termin: ${m.targetDate}` : '';
+                                                return `${ds.label}: ${status}${datePart}`;
+                                            }
+
+                                            return `${ds.label}: ${formatPl(context.parsed.y)} ${unit}`;
+                                        }
                                     }
                                 }
                             },
