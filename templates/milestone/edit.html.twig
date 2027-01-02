@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edytuj kamień milowy | Wykresix{% endblock %}
+
+{% block body %}
+    <main>
+        <div class="chart-header">
+            <div>
+                <h1>Edytuj kamień milowy</h1>
+                <p style="color: #64748b;">
+                    Seria: <strong>{{ series.name ?: 'Seria bez nazwy' }}</strong> ·
+                    Cel: <strong>{{ goal.targetValue|number_format(2, ',', ' ') }} {{ series.unit }}</strong>
+                </p>
+            </div>
+        </div>
+
+        <div class="card form-card">
+            {{ form_start(form) }}
+                <div class="form-group">
+                    {{ form_label(form.title) }}
+                    {{ form_widget(form.title, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.title) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.targetValue) }}
+                    {{ form_widget(form.targetValue, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.targetValue) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.targetDate) }}
+                    {{ form_widget(form.targetDate, {attr: {class: 'form-control'}}) }}
+                    {{ form_errors(form.targetDate) }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Zapisz zmiany</button>
+                    <a href="{{ path('app_series_show', {id: series.id}) }}" class="btn-secondary">Anuluj</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </main>
+{% endblock %}
