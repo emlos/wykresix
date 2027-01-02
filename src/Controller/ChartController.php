@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Goal;
 use App\Entity\Series;
 use App\Service\SeriesPdf;
 use Doctrine\ORM\EntityManagerInterface;
@@ -10,7 +11,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use App\Entity\Goal;
 
 #[IsGranted('ROLE_USER')]
 final class ChartController extends AbstractController
@@ -37,6 +37,13 @@ final class ChartController extends AbstractController
             }
         }
 
+        if ($exportPdf && $selectedSeries === null) {
+            throw $this->createNotFoundException('Nie znaleziono serii do eksportu.');
+        }
+
+        if ($selectedSeries === null && count($seriesList) > 0) {
+            $selectedSeries = $seriesList[0];
+        }
 
         $dateFrom = $request->query->getString('from');
         $dateTo = $request->query->getString('to');
@@ -55,6 +62,7 @@ final class ChartController extends AbstractController
         $from = $dateError === null ? $dateFrom : '';
         $to = $dateError === null ? $dateTo : '';
 
+        $measurements = [];
         $labels = [];
         $values = [];
         $stats = null;
@@ -78,6 +86,7 @@ final class ChartController extends AbstractController
 
         $goal = null;
         $goalProgress = null;
+        $milestonesData = [];
 
         if ($selectedSeries !== null) {
             $goal = $entityManager->getRepository(Goal::class)->findOneBy(['series' => $selectedSeries]);
@@ -96,6 +105,33 @@ final class ChartController extends AbstractController
                     'remaining' => $remaining,
                     'percent' => max(0, $percent),
                 ];
+
+                foreach ($goal->getMilestones() as $milestone) {
+                    $milestoneValue = $milestone->getTargetValue();
+                    $achievedIndex = null;
+                    $achievedAt = null;
+
+                    foreach ($measurements as $index => $measurement) {
+                        if ($measurement->getValue() !== null && $measurement->getValue() >= $milestoneValue) {
+                            $achievedIndex = $index;
+                            $achievedAt = $measurement->getMeasuredAt()?->format('d.m.Y H:i');
+                            break;
+                        }
+                    }
+
+                    $isMilestoneAchieved = $achievedIndex !== null;
+
+                    $milestonesData[] = [
+                        'id' => $milestone->getId(),
+                        'title' => $milestone->getTitle() ?: 'Kamień milowy',
+                        'targetValue' => $milestoneValue,
+                        'targetDate' => $milestone->getTargetDate()?->format('d.m.Y'),
+                        'achieved' => $isMilestoneAchieved,
+                        'achievedIndex' => $achievedIndex,
+                        'achievedAt' => $achievedAt,
+                        'remaining' => $isMilestoneAchieved ? 0 : max(0, round($milestoneValue - $latestValue, 2)),
+                    ];
+                }
             }
         }
 
@@ -109,7 +145,6 @@ final class ChartController extends AbstractController
             ]);
         }
 
-        //kilka serii (porównanie)
         $compareIds = array_map('intval', $request->query->all('compare'));
         $comparedSeries = [];
         $compareLabels = [];
@@ -120,10 +155,10 @@ final class ChartController extends AbstractController
         foreach ($seriesList as $series) {
             if (in_array($series->getId(), $compareIds, true)) {
                 $comparedSeries[] = $series;
-                $measurements = $this->measurementsInRange($series, $from, $to);
+                $seriesMeasurements = $this->measurementsInRange($series, $from, $to);
                 $byDate = [];
 
-                foreach ($measurements as $measurement) {
+                foreach ($seriesMeasurements as $measurement) {
                     $measuredAt = $measurement->getMeasuredAt();
                     if ($measuredAt === null) {
                         continue;
@@ -173,6 +208,7 @@ final class ChartController extends AbstractController
             'hasDateRange' => $from !== '' || $to !== '',
             'goal' => $goal,
             'goalProgress' => $goalProgress,
+            'milestonesData' => $milestonesData,
         ]);
     }
 
@@ -193,7 +229,6 @@ final class ChartController extends AbstractController
         $fromDate = $from !== '' ? new \DateTimeImmutable($from . ' 00:00:00', $tz) : null;
         $toDate = $to !== '' ? new \DateTimeImmutable($to . ' 23:59:59', $tz) : null;
 
-        //odwracamy kolejność z DESC (w encji) na chronologiczną ASC dla wykresu
         $measurements = array_reverse($series->getMeasurements()->toArray());
 
         return array_values(array_filter($measurements, static function ($measurement) use ($fromDate, $toDate): bool {

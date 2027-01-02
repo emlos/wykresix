@@ -556,3 +556,55 @@ a.btn-edit-sm:hover {
     border-radius: 8px;
     margin-bottom: 1rem;
 }
+.milestones-chart-box {
+    background: #faf9ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 8px;
+    padding: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+.milestone-chart-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.milestone-chart-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.milestone-chart-meta {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.milestone-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.milestone-badge--achieved {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.milestone-badge--pending {
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
