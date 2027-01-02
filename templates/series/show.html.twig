@@ -8,7 +8,7 @@
             <div class="flash-success">{{ message }}</div>
         {% endfor %}
         {% for message in app.flashes('warning') %}
-            <div>{{ message }}</div>
+            <div class="flash-warning">{{ message }}</div>
         {% endfor %}
 
         {% for message in app.flashes('goal_achieved') %}
@@ -29,21 +29,115 @@
                     <h1>{{ series.name ?: 'Seria bez nazwy' }}</h1>
                     <p style="color: #64748b;">Jednostka pomiaru: <strong>{{ series.unit }}</strong></p>
                 </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    <a href="{{ path('app_measurement_new', {series: series.id}) }}" class="btn-primary">+ Dodaj pomiar</a>
+                    <a href="{{ path('app_charts', {series: series.id}) }}" class="btn-link">Zobacz wykres</a>
+                </div>
             </div>
 
-            <p>
+            <div class="series-actions">
                 <a href="{{ path('app_series_edit', {id: series.id}) }}">Edytuj serię</a>
                 {% if goal %}
                     <a href="{{ path('app_goal_edit', { id: goal.id }) }}">Edytuj cel</a>
                     <form method="post" action="{{ path('app_goal_delete', { id: goal.id }) }}" onsubmit="return confirm('Czy na pewno chcesz usunąć ten cel?');">
                         <input type="hidden" name="_token" value="{{ csrf_token('delete_goal_' ~ goal.id) }}">
-                        <button type="submit">Usuń cel</button>
+                        <button type="submit" class="btn-danger-sm">Usuń cel</button>
                     </form>
-                    {% else %}
-                        <a href="{{ path('app_goal_new', { id: series.id }) }}">Dodaj cel</a>
-                {% endif %}                <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
+                {% else %}
+                    <a href="{{ path('app_goal_new', { id: series.id }) }}">Dodaj cel</a>
+                {% endif %}
+                <a href="{{ path('app_series_index') }}">Powrót do listy serii</a>
                 <a href="{{ path('app_series_export', { id: series.id }) }}">Eksportuj serię (CSV)</a>
-            </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="chart-header">
+                <div>
+                    <h2>Cel i kamienie milowe</h2>
+                    {% if goal %}
+                        <p class="goal-summary">
+                            Wartość docelowa: <strong>{{ goal.targetValue|number_format(2, ',', ' ') }} {{ series.unit }}</strong>
+                            {% if goal.targetDate %}
+                                · Termin: <strong>{{ goal.targetDate|date('d.m.Y') }}</strong>
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if goal %}
+                    <a href="{{ path('app_milestone_new', { id: goal.id }) }}" class="btn-primary">+ Dodaj kamień milowy</a>
+                {% else %}
+                    <a href="{{ path('app_goal_new', { id: series.id }) }}" class="btn-primary">+ Dodaj cel</a>
+                {% endif %}
+            </div>
+
+            {% if goal is null %}
+                <p style="color: #64748b;">Ustaw najpierw cel dla tej serii, aby móc dodawać do niego kamienie milowe.</p>
+            {% elseif goal.milestones is empty %}
+                <p style="color: #64748b;">Brak kamieni milowych dla tego celu. Kliknij <strong>+ Dodaj kamień milowy</strong>, aby ustawić pierwszy próg.</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="measurements-table">
+                        <thead>
+                            <tr>
+                                <th>Nazwa</th>
+                                <th>Próg (wartość)</th>
+                                <th>Oczekiwana data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for milestone in goal.milestones %}
+                                <tr>
+                                    <td>{{ milestone.title ?: 'Kamień milowy' }}</td>
+                                    <td><strong>{{ milestone.targetValue|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
+                                    <td>{{ milestone.targetDate ? milestone.targetDate|date('d.m.Y') : '—' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 1rem;">Historia pomiarów</h2>
+
+            {% if series.measurements is empty %}
+                <p style="color: #64748b;">Brak zapisanych pomiarów w tej serii. Kliknij <strong>+ Dodaj pomiar</strong>, aby wprowadzić pierwszy wynik.</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="measurements-table">
+                        <thead>
+                            <tr>
+                                <th>Data i godzina</th>
+                                <th>Wartość</th>
+                                <th>Akcje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for measurement in series.measurements %}
+                                <tr>
+                                    <td>{{ measurement.measuredAt|date('d.m.Y H:i') }}</td>
+                                    <td><strong>{{ measurement.value|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a href="{{ path('app_measurement_edit', {id: measurement.id}) }}" class="btn-edit-sm">Edytuj</a>
+                                            <form method="post"
+                                                  action="{{ path('app_measurement_delete', {id: measurement.id}) }}"
+                                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten pomiar?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                                                <button type="submit" class="btn-danger-sm">Usuń</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </div>
     </main>
 {% endblock %}
