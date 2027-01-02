@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -24,6 +26,18 @@ class Goal
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $targetDate = null;
+
+    /**
+     * @var Collection<int, Milestone>
+     */
+    #[ORM\OneToMany(targetEntity: Milestone::class, mappedBy: 'goal', orphanRemoval: true)]
+    #[ORM\OrderBy(['targetValue' => 'ASC'])]
+    private Collection $milestones;
+
+    public function __construct()
+    {
+        $this->milestones = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -62,6 +76,35 @@ class Goal
     public function setTargetDate(?\DateTimeImmutable $targetDate): static
     {
         $this->targetDate = $targetDate;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Milestone>
+     */
+    public function getMilestones(): Collection
+    {
+        return $this->milestones;
+    }
+
+    public function addMilestone(Milestone $milestone): static
+    {
+        if (!$this->milestones->contains($milestone)) {
+            $this->milestones->add($milestone);
+            $milestone->setGoal($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMilestone(Milestone $milestone): static
+    {
+        if ($this->milestones->removeElement($milestone)) {
+            if ($milestone->getGoal() === $this) {
+                $milestone->setGoal(null);
+            }
+        }
 
         return $this;
     }
