@@ -45,4 +45,33 @@ final class MilestoneController extends AbstractController
             'form' => $form,
         ]);
     }
+
+    #[Route('/milestones/{id}/edit', name: 'app_milestone_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Milestone $milestone, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $goal = $milestone->getGoal();
+        $series = $goal->getSeries();
+
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tego kamienia milowego.');
+        }
+
+        $form = $this->createForm(MilestoneType::class, $milestone);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Kamień milowy został zaktualizowany!');
+
+            return $this->redirectToRoute('app_series_show', ['id' => $series->getId()]);
+        }
+
+        return $this->render('milestone/edit.html.twig', [
+            'series' => $series,
+            'goal' => $goal,
+            'milestone' => $milestone,
+            'form' => $form,
+        ]);
+    }
 }

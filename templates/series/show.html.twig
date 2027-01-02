@@ -85,6 +85,7 @@
                                 <th>Nazwa</th>
                                 <th>Próg (wartość)</th>
                                 <th>Oczekiwana data</th>
+                                <th>Akcje</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -93,6 +94,11 @@
                                     <td>{{ milestone.title ?: 'Kamień milowy' }}</td>
                                     <td><strong>{{ milestone.targetValue|number_format(2, ',', ' ') }} {{ series.unit }}</strong></td>
                                     <td>{{ milestone.targetDate ? milestone.targetDate|date('d.m.Y') : '—' }}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <a href="{{ path('app_milestone_edit', { id: milestone.id }) }}" class="btn-edit-sm">Edytuj</a>
+                                        </div>
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>
