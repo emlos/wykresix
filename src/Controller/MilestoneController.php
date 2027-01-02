@@ -74,4 +74,23 @@ final class MilestoneController extends AbstractController
             'form' => $form,
         ]);
     }
+
+    #[Route('/milestones/{id}/delete', name: 'app_milestone_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Milestone $milestone, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $series = $milestone->getGoal()->getSeries();
+
+        if ($series->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('Nie masz dostępu do tego kamienia milowego.');
+        }
+
+        if ($this->isCsrfTokenValid('delete_milestone_' . $milestone->getId(), $request->getPayload()->getString('_token'))) {
+            $entityManager->remove($milestone);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Kamień milowy został usunięty.');
+        }
+
+        return $this->redirectToRoute('app_series_show', ['id' => $series->getId()]);
+    }
 }

@@ -97,6 +97,12 @@
                                     <td>
                                         <div class="table-actions">
                                             <a href="{{ path('app_milestone_edit', { id: milestone.id }) }}" class="btn-edit-sm">Edytuj</a>
+                                            <form method="post"
+                                                  action="{{ path('app_milestone_delete', { id: milestone.id }) }}"
+                                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten kamień milowy?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_milestone_' ~ milestone.id) }}">
+                                                <button type="submit" class="btn-danger-sm">Usuń</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
